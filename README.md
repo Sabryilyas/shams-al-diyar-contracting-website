@@ -1,5 +1,7 @@
 # Shams Al Diyar Contracting — Bilingual Corporate Website
 
+**Laravel application:** [local setup](laravel/README.md) · [Vercel and PostgreSQL setup](laravel/VERCEL.md). Set the Vercel project Root Directory to `laravel`. The Next.js demo below is retained for comparison.
+
 Official bilingual (**English / Arabic RTL**) corporate website and interactive administration demonstration for **Shams Al Diyar Contracting** (**شمس الديار للمقاولات**), established in **Doha, Qatar (2026)** under Owner **Anura Thotawattage**, building on practical construction experience that began in **Sri Lanka (2004)**.
 
 > **Slogan:** `BUILT ON EXPERIENCE.` / `مبنية على الخبرة.`

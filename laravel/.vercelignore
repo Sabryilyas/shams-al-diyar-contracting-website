@@ -1,0 +1,15 @@
+vendor
+node_modules
+.env*
+.vercel
+dist
+tests
+database/*.sqlite*
+storage/app/**
+storage/logs/**
+storage/framework/**
+bootstrap/cache/*.php
+auth.json
+*.log
+*.pem
+*.key

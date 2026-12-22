@@ -1,0 +1,1632 @@
+{
+  "building-construction": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Drawings & Site Survey",
+          "ar": "دراسة المخططات ومسح الموقع"
+        },
+        "description": {
+          "en": "Review architectural and structural drawings, boundary conditions, and mobilization access.",
+          "ar": "مراجعة المخططات المعمارية والإنشائية وحدود الموقع ومتطلبات التجهيز."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Substructure & Foundations",
+          "ar": "الأساسات والأعمال التحتية"
+        },
+        "description": {
+          "en": "Execute setting out, excavation, blinding, reinforcement, formwork, and foundation concrete.",
+          "ar": "أعمال التخطيط والحفر وخرسانة النظافة والحديد والطوبار وصب القواعد."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Superstructure & Masonry",
+          "ar": "الهيكل الإنشائي والمباني"
+        },
+        "description": {
+          "en": "Construct columns, beams, suspended slabs, staircases, and enclosing blockwork.",
+          "ar": "تنفيذ الأعمدة والجسور والأسقف الخرسانية والسلالم وأعمال البلوك."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "MEP & Finishing Handover",
+          "ar": "تنسيق الخدمات والتسليم"
+        },
+        "description": {
+          "en": "Integrate waterproofing, electrical, plumbing, and architectural finishes prior to client inspection.",
+          "ar": "دمج العزل المائي وأعمال الكهرباء والسباكة والتشطيبات قبل الفحص النهائي."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Controlled excavation shoring, perimeter barriers, and safe site access",
+        "Verified rebar placement, cover spacers, and formwork propping checks before concrete pours",
+        "Strict PPE compliance and certified scaffolding inspections"
+      ],
+      "ar": [
+        "تأمين الحفريات والحواجز المحيطية ومسارات الدخول الآمنة في الموقع",
+        "فحص حديد التسليح والغطاء الخرساني وتدعيم الشدات قبل الصب الخرساني",
+        "الالتزام بمعدات الحماية الشخصية وفحص السقالات بشكل منتظم"
+      ]
+    },
+    "faqs": [
+      {
+        "question": {
+          "en": "What types of building construction projects do you undertake?",
+          "ar": "ما أنواع مشاريع البناء والتشييد التي تنفذونها؟"
+        },
+        "answer": {
+          "en": "We undertake residential villas, extensions, commercial units, outbuildings, and structural civil packages in Doha, Qatar.",
+          "ar": "ننفذ أعمال الفلل السكنية والتوسعات والوحدات التجارية والملاحق والحزم الإنشائية المدنية في الدوحة، قطر."
+        }
+      },
+      {
+        "question": {
+          "en": "Do you coordinate MEP and finishing trades within building construction?",
+          "ar": "هل تنسقون أعمال الكهرباء والسباكة والتشطيبات ضمن مشاريع البناء؟"
+        },
+        "answer": {
+          "en": "Yes. Shams Al Diyar Contracting executes civil, structural, waterproofing, electrical, plumbing, and finishing scopes in house.",
+          "ar": "نعم، تنفذ شمس الديار للمقاولات الأعمال المدنية والإنشائية والعزل والكهرباء والسباكة والتشطيبات بشكل متكامل."
+        }
+      }
+    ],
+    "relatedSlugs": [
+      "masonry-plastering",
+      "shuttering-carpentry",
+      "steel-metal-works"
+    ]
+  },
+  "masonry-plastering": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Scope Review & Site Visit",
+          "ar": "مراجعة النطاق ومعاينة الموقع"
+        },
+        "description": {
+          "en": "Inspect site conditions and confirm technical requirements for Masonry & Plastering.",
+          "ar": "معاينة ظروف الموقع وتأكيد المتطلبات الفنية لأعمال البناء واللياسة."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Material & Method Confirmation",
+          "ar": "اعتماد المواد وطريقة التنفيذ"
+        },
+        "description": {
+          "en": "Agree on material specifications, sequencing, access, and safety controls.",
+          "ar": "الاتفاق على مواصفات المواد وتسلسل العمل وإجراءات الوصول والسلامة."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Supervised Execution & Testing",
+          "ar": "التنفيذ تحت الإشراف والفحص"
+        },
+        "description": {
+          "en": "Deliver coordinated work on site with dimensional, functional, and finish checks.",
+          "ar": "تنفيذ الأعمال في الموقع مع الفحص المرحلي للأبعاد والأداء والتشطيب."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "Clean Handover",
+          "ar": "التسليم النظيف"
+        },
+        "description": {
+          "en": "Complete snag verification, site housekeeping, and client walkthrough.",
+          "ar": "استكمال مراجعة الملاحظات وتنظيف الموقع وجولة التسليم مع العميل."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Mandatory PPE and organized material staging on site",
+        "Protection of adjacent finishes and existing property surfaces",
+        "Daily housekeeping and safe disposal of construction waste"
+      ],
+      "ar": [
+        "الالتزام بمعدات الحماية الشخصية وتنظيم تخزين المواد في الموقع",
+        "حماية التشطيبات المجاورة والأسطح القائمة أثناء العمل",
+        "النظافة اليومية والتخلص الآمن من المخلفات الإنشائية"
+      ]
+    },
+    "faqs": [
+      {
+        "question": {
+          "en": "How do I request a quotation for Masonry & Plastering in Doha?",
+          "ar": "كيف أطلب عرض سعر لأعمال البناء واللياسة في الدوحة؟"
+        },
+        "answer": {
+          "en": "Use our Request a Quote page to share your location, scope summary, and any drawings or photos, or call +974 7064 9127 to arrange a site visit.",
+          "ar": "يمكنك استخدام صفحة طلب عرض السعر لإرسال الموقع ووصف العمل والمخططات أو الصور، أو الاتصال على ‎+974 7064 9127 لترتيب معاينة للموقع."
+        }
+      },
+      {
+        "question": {
+          "en": "Can this service be combined with other contracting trades?",
+          "ar": "هل يمكن دمج هذه الخدمة مع تخصصات مقاولات أخرى؟"
+        },
+        "answer": {
+          "en": "Yes. Our 12 core trades are structured to work together under coordinated site supervision for single-source convenience.",
+          "ar": "نعم، تتكامل خدماتنا الاثنتا عشرة الأساسية تحت إشراف ميداني موحد لتسهيل التنفيذ وجودة التنسيق."
+        }
+      }
+    ],
+    "relatedSlugs": [
+      "building-construction",
+      "painting-tiles",
+      "waterproofing"
+    ]
+  },
+  "steel-metal-works": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Scope Review & Site Visit",
+          "ar": "مراجعة النطاق ومعاينة الموقع"
+        },
+        "description": {
+          "en": "Inspect site conditions and confirm technical requirements for Steel & Metal Works.",
+          "ar": "معاينة ظروف الموقع وتأكيد المتطلبات الفنية لأعمال الأعمال الحديدية والمعدنية."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Material & Method Confirmation",
+          "ar": "اعتماد المواد وطريقة التنفيذ"
+        },
+        "description": {
+          "en": "Agree on material specifications, sequencing, access, and safety controls.",
+          "ar": "الاتفاق على مواصفات المواد وتسلسل العمل وإجراءات الوصول والسلامة."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Supervised Execution & Testing",
+          "ar": "التنفيذ تحت الإشراف والفحص"
+        },
+        "description": {
+          "en": "Deliver coordinated work on site with dimensional, functional, and finish checks.",
+          "ar": "تنفيذ الأعمال في الموقع مع الفحص المرحلي للأبعاد والأداء والتشطيب."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "Clean Handover",
+          "ar": "التسليم النظيف"
+        },
+        "description": {
+          "en": "Complete snag verification, site housekeeping, and client walkthrough.",
+          "ar": "استكمال مراجعة الملاحظات وتنظيف الموقع وجولة التسليم مع العميل."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Mandatory PPE and organized material staging on site",
+        "Protection of adjacent finishes and existing property surfaces",
+        "Daily housekeeping and safe disposal of construction waste"
+      ],
+      "ar": [
+        "الالتزام بمعدات الحماية الشخصية وتنظيم تخزين المواد في الموقع",
+        "حماية التشطيبات المجاورة والأسطح القائمة أثناء العمل",
+        "النظافة اليومية والتخلص الآمن من المخلفات الإنشائية"
+      ]
+    },
+    "faqs": [
+      {
+        "question": {
+          "en": "How do I request a quotation for Steel & Metal Works in Doha?",
+          "ar": "كيف أطلب عرض سعر لأعمال الأعمال الحديدية والمعدنية في الدوحة؟"
+        },
+        "answer": {
+          "en": "Use our Request a Quote page to share your location, scope summary, and any drawings or photos, or call +974 7064 9127 to arrange a site visit.",
+          "ar": "يمكنك استخدام صفحة طلب عرض السعر لإرسال الموقع ووصف العمل والمخططات أو الصور، أو الاتصال على ‎+974 7064 9127 لترتيب معاينة للموقع."
+        }
+      },
+      {
+        "question": {
+          "en": "Can this service be combined with other contracting trades?",
+          "ar": "هل يمكن دمج هذه الخدمة مع تخصصات مقاولات أخرى؟"
+        },
+        "answer": {
+          "en": "Yes. Our 12 core trades are structured to work together under coordinated site supervision for single-source convenience.",
+          "ar": "نعم، تتكامل خدماتنا الاثنتا عشرة الأساسية تحت إشراف ميداني موحد لتسهيل التنفيذ وجودة التنسيق."
+        }
+      }
+    ],
+    "relatedSlugs": [
+      "building-construction",
+      "car-parking-works",
+      "shuttering-carpentry"
+    ]
+  },
+  "shuttering-carpentry": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Scope Review & Site Visit",
+          "ar": "مراجعة النطاق ومعاينة الموقع"
+        },
+        "description": {
+          "en": "Inspect site conditions and confirm technical requirements for Shuttering Carpentry.",
+          "ar": "معاينة ظروف الموقع وتأكيد المتطلبات الفنية لأعمال نجارة الشدات والطوبار."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Material & Method Confirmation",
+          "ar": "اعتماد المواد وطريقة التنفيذ"
+        },
+        "description": {
+          "en": "Agree on material specifications, sequencing, access, and safety controls.",
+          "ar": "الاتفاق على مواصفات المواد وتسلسل العمل وإجراءات الوصول والسلامة."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Supervised Execution & Testing",
+          "ar": "التنفيذ تحت الإشراف والفحص"
+        },
+        "description": {
+          "en": "Deliver coordinated work on site with dimensional, functional, and finish checks.",
+          "ar": "تنفيذ الأعمال في الموقع مع الفحص المرحلي للأبعاد والأداء والتشطيب."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "Clean Handover",
+          "ar": "التسليم النظيف"
+        },
+        "description": {
+          "en": "Complete snag verification, site housekeeping, and client walkthrough.",
+          "ar": "استكمال مراجعة الملاحظات وتنظيف الموقع وجولة التسليم مع العميل."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Mandatory PPE and organized material staging on site",
+        "Protection of adjacent finishes and existing property surfaces",
+        "Daily housekeeping and safe disposal of construction waste"
+      ],
+      "ar": [
+        "الالتزام بمعدات الحماية الشخصية وتنظيم تخزين المواد في الموقع",
+        "حماية التشطيبات المجاورة والأسطح القائمة أثناء العمل",
+        "النظافة اليومية والتخلص الآمن من المخلفات الإنشائية"
+      ]
+    },
+    "faqs": [
+      {
+        "question": {
+          "en": "How do I request a quotation for Shuttering Carpentry in Doha?",
+          "ar": "كيف أطلب عرض سعر لأعمال نجارة الشدات والطوبار في الدوحة؟"
+        },
+        "answer": {
+          "en": "Use our Request a Quote page to share your location, scope summary, and any drawings or photos, or call +974 7064 9127 to arrange a site visit.",
+          "ar": "يمكنك استخدام صفحة طلب عرض السعر لإرسال الموقع ووصف العمل والمخططات أو الصور، أو الاتصال على ‎+974 7064 9127 لترتيب معاينة للموقع."
+        }
+      },
+      {
+        "question": {
+          "en": "Can this service be combined with other contracting trades?",
+          "ar": "هل يمكن دمج هذه الخدمة مع تخصصات مقاولات أخرى؟"
+        },
+        "answer": {
+          "en": "Yes. Our 12 core trades are structured to work together under coordinated site supervision for single-source convenience.",
+          "ar": "نعم، تتكامل خدماتنا الاثنتا عشرة الأساسية تحت إشراف ميداني موحد لتسهيل التنفيذ وجودة التنسيق."
+        }
+      }
+    ],
+    "relatedSlugs": [
+      "building-construction",
+      "steel-metal-works",
+      "masonry-plastering"
+    ]
+  },
+  "car-parking-works": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Scope Review & Site Visit",
+          "ar": "مراجعة النطاق ومعاينة الموقع"
+        },
+        "description": {
+          "en": "Inspect site conditions and confirm technical requirements for Car Parking Works.",
+          "ar": "معاينة ظروف الموقع وتأكيد المتطلبات الفنية لأعمال أعمال مواقف ومظلات السيارات."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Material & Method Confirmation",
+          "ar": "اعتماد المواد وطريقة التنفيذ"
+        },
+        "description": {
+          "en": "Agree on material specifications, sequencing, access, and safety controls.",
+          "ar": "الاتفاق على مواصفات المواد وتسلسل العمل وإجراءات الوصول والسلامة."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Supervised Execution & Testing",
+          "ar": "التنفيذ تحت الإشراف والفحص"
+        },
+        "description": {
+          "en": "Deliver coordinated work on site with dimensional, functional, and finish checks.",
+          "ar": "تنفيذ الأعمال في الموقع مع الفحص المرحلي للأبعاد والأداء والتشطيب."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "Clean Handover",
+          "ar": "التسليم النظيف"
+        },
+        "description": {
+          "en": "Complete snag verification, site housekeeping, and client walkthrough.",
+          "ar": "استكمال مراجعة الملاحظات وتنظيف الموقع وجولة التسليم مع العميل."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Mandatory PPE and organized material staging on site",
+        "Protection of adjacent finishes and existing property surfaces",
+        "Daily housekeeping and safe disposal of construction waste"
+      ],
+      "ar": [
+        "الالتزام بمعدات الحماية الشخصية وتنظيم تخزين المواد في الموقع",
+        "حماية التشطيبات المجاورة والأسطح القائمة أثناء العمل",
+        "النظافة اليومية والتخلص الآمن من المخلفات الإنشائية"
+      ]
+    },
+    "faqs": [
+      {
+        "question": {
+          "en": "How do I request a quotation for Car Parking Works in Doha?",
+          "ar": "كيف أطلب عرض سعر لأعمال أعمال مواقف ومظلات السيارات في الدوحة؟"
+        },
+        "answer": {
+          "en": "Use our Request a Quote page to share your location, scope summary, and any drawings or photos, or call +974 7064 9127 to arrange a site visit.",
+          "ar": "يمكنك استخدام صفحة طلب عرض السعر لإرسال الموقع ووصف العمل والمخططات أو الصور، أو الاتصال على ‎+974 7064 9127 لترتيب معاينة للموقع."
+        }
+      },
+      {
+        "question": {
+          "en": "Can this service be combined with other contracting trades?",
+          "ar": "هل يمكن دمج هذه الخدمة مع تخصصات مقاولات أخرى؟"
+        },
+        "answer": {
+          "en": "Yes. Our 12 core trades are structured to work together under coordinated site supervision for single-source convenience.",
+          "ar": "نعم، تتكامل خدماتنا الاثنتا عشرة الأساسية تحت إشراف ميداني موحد لتسهيل التنفيذ وجودة التنسيق."
+        }
+      }
+    ],
+    "relatedSlugs": [
+      "steel-metal-works",
+      "building-construction",
+      "building-maintenance"
+    ]
+  },
+  "waterproofing": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Substrate Inspection & Repair",
+          "ar": "فحص السطح ومعالجة التشققات"
+        },
+        "description": {
+          "en": "Clean dust, laitance, and loose debris, then repair cracks and form fillet angles at upstands.",
+          "ar": "تنظيف السطح من الأتربة والشوائب ومعالجة الشقوق وتشكيل زوايا الربط."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Priming & Membrane / Coating Application",
+          "ar": "التأسيس وتطبيق العزل"
+        },
+        "description": {
+          "en": "Apply bitumen primer or bonding coat followed by torch-applied membranes or multi-coat liquid systems.",
+          "ar": "تطبيق طبقة التأسيس يليها فرد اللفائف البيتومينية أو دهانات العزل السائلة."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Water Ponding Test",
+          "ar": "اختبار الغمر المائي"
+        },
+        "description": {
+          "en": "Conduct controlled flood testing to verify watertight integrity at joints, drains, and terminations.",
+          "ar": "إجراء اختبار الغمر المائي للتحقق من عدم وجود أي تسرب عند الفواصل ونقاط التصريف."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "Protection Layer & Handover",
+          "ar": "طبقة الحماية والتسليم"
+        },
+        "description": {
+          "en": "Install protection board or screed to safeguard the membrane before tiling or subsequent trades.",
+          "ar": "تنفيذ طبقة الحماية أو اللياسة الرغوية لحماية العزل قبل أعمال البلاط."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Fire-watch extinguishers and safe LPG cylinder handling during torch-applied membrane works",
+        "Adequate ventilation for primers, polyurethane coatings, and confined tank spaces",
+        "Roof edge protection and non-slip footwear on wet test surfaces"
+      ],
+      "ar": [
+        "توفير طفايات الحريق وتداول آمن لأسطوانات الغاز أثناء لحام اللفائف البيتومينية",
+        "التهوية الكافية عند تطبيق المواد التأسيسية أو العوازل داخل الخزانات والأماكن المغلقة",
+        "حماية حواف الأسطح وارتداء أحذية مانعة للانزلاق أثناء اختبارات المياه"
+      ]
+    },
+    "faqs": [
+      {
+        "question": {
+          "en": "Which areas can Shams Al Diyar waterproof?",
+          "ar": "ما هي المناطق التي تقوم شمس الديار بعزلها مائياً؟"
+        },
+        "answer": {
+          "en": "Roofs, terraces, bathrooms, kitchens, balconies, basement walls, planter boxes, and concrete water tanks.",
+          "ar": "الأسطح والتراسات والحمامات والمطابخ والشرفات وجدران الأقبية وخزانات المياه الخرسانية."
+        }
+      },
+      {
+        "question": {
+          "en": "Do you test waterproofing before tiling or screed?",
+          "ar": "هل يتم اختبار العزل المائي قبل أعمال البلاط أو الحماية؟"
+        },
+        "answer": {
+          "en": "Yes. Controlled water ponding checks are performed to verify watertightness before covering the system.",
+          "ar": "نعم، يتم إجراء اختبار الغمر المائي للتحقق من سلامة العزل قبل تغطيته بطبقات الحماية أو البلاط."
+        }
+      }
+    ],
+    "relatedSlugs": [
+      "building-maintenance",
+      "painting-tiles",
+      "plumbing-works"
+    ]
+  },
+  "building-maintenance": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Scope Review & Site Visit",
+          "ar": "مراجعة النطاق ومعاينة الموقع"
+        },
+        "description": {
+          "en": "Inspect site conditions and confirm technical requirements for Building Maintenance.",
+          "ar": "معاينة ظروف الموقع وتأكيد المتطلبات الفنية لأعمال صيانة المباني."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Material & Method Confirmation",
+          "ar": "اعتماد المواد وطريقة التنفيذ"
+        },
+        "description": {
+          "en": "Agree on material specifications, sequencing, access, and safety controls.",
+          "ar": "الاتفاق على مواصفات المواد وتسلسل العمل وإجراءات الوصول والسلامة."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Supervised Execution & Testing",
+          "ar": "التنفيذ تحت الإشراف والفحص"
+        },
+        "description": {
+          "en": "Deliver coordinated work on site with dimensional, functional, and finish checks.",
+          "ar": "تنفيذ الأعمال في الموقع مع الفحص المرحلي للأبعاد والأداء والتشطيب."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "Clean Handover",
+          "ar": "التسليم النظيف"
+        },
+        "description": {
+          "en": "Complete snag verification, site housekeeping, and client walkthrough.",
+          "ar": "استكمال مراجعة الملاحظات وتنظيف الموقع وجولة التسليم مع العميل."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Mandatory PPE and organized material staging on site",
+        "Protection of adjacent finishes and existing property surfaces",
+        "Daily housekeeping and safe disposal of construction waste"
+      ],
+      "ar": [
+        "الالتزام بمعدات الحماية الشخصية وتنظيم تخزين المواد في الموقع",
+        "حماية التشطيبات المجاورة والأسطح القائمة أثناء العمل",
+        "النظافة اليومية والتخلص الآمن من المخلفات الإنشائية"
+      ]
+    },
+    "faqs": [
+      {
+        "question": {
+          "en": "How do I request a quotation for Building Maintenance in Doha?",
+          "ar": "كيف أطلب عرض سعر لأعمال صيانة المباني في الدوحة؟"
+        },
+        "answer": {
+          "en": "Use our Request a Quote page to share your location, scope summary, and any drawings or photos, or call +974 7064 9127 to arrange a site visit.",
+          "ar": "يمكنك استخدام صفحة طلب عرض السعر لإرسال الموقع ووصف العمل والمخططات أو الصور، أو الاتصال على ‎+974 7064 9127 لترتيب معاينة للموقع."
+        }
+      },
+      {
+        "question": {
+          "en": "Can this service be combined with other contracting trades?",
+          "ar": "هل يمكن دمج هذه الخدمة مع تخصصات مقاولات أخرى؟"
+        },
+        "answer": {
+          "en": "Yes. Our 12 core trades are structured to work together under coordinated site supervision for single-source convenience.",
+          "ar": "نعم، تتكامل خدماتنا الاثنتا عشرة الأساسية تحت إشراف ميداني موحد لتسهيل التنفيذ وجودة التنسيق."
+        }
+      }
+    ],
+    "relatedSlugs": [
+      "electrical-works",
+      "plumbing-works",
+      "waterproofing",
+      "painting-tiles"
+    ]
+  },
+  "electrical-works": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Scope Review & Site Visit",
+          "ar": "مراجعة النطاق ومعاينة الموقع"
+        },
+        "description": {
+          "en": "Inspect site conditions and confirm technical requirements for Electrical Works.",
+          "ar": "معاينة ظروف الموقع وتأكيد المتطلبات الفنية لأعمال الأعمال الكهربائية."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Material & Method Confirmation",
+          "ar": "اعتماد المواد وطريقة التنفيذ"
+        },
+        "description": {
+          "en": "Agree on material specifications, sequencing, access, and safety controls.",
+          "ar": "الاتفاق على مواصفات المواد وتسلسل العمل وإجراءات الوصول والسلامة."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Supervised Execution & Testing",
+          "ar": "التنفيذ تحت الإشراف والفحص"
+        },
+        "description": {
+          "en": "Deliver coordinated work on site with dimensional, functional, and finish checks.",
+          "ar": "تنفيذ الأعمال في الموقع مع الفحص المرحلي للأبعاد والأداء والتشطيب."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "Clean Handover",
+          "ar": "التسليم النظيف"
+        },
+        "description": {
+          "en": "Complete snag verification, site housekeeping, and client walkthrough.",
+          "ar": "استكمال مراجعة الملاحظات وتنظيف الموقع وجولة التسليم مع العميل."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Mandatory PPE and organized material staging on site",
+        "Protection of adjacent finishes and existing property surfaces",
+        "Daily housekeeping and safe disposal of construction waste"
+      ],
+      "ar": [
+        "الالتزام بمعدات الحماية الشخصية وتنظيم تخزين المواد في الموقع",
+        "حماية التشطيبات المجاورة والأسطح القائمة أثناء العمل",
+        "النظافة اليومية والتخلص الآمن من المخلفات الإنشائية"
+      ]
+    },
+    "faqs": [
+      {
+        "question": {
+          "en": "How do I request a quotation for Electrical Works in Doha?",
+          "ar": "كيف أطلب عرض سعر لأعمال الأعمال الكهربائية في الدوحة؟"
+        },
+        "answer": {
+          "en": "Use our Request a Quote page to share your location, scope summary, and any drawings or photos, or call +974 7064 9127 to arrange a site visit.",
+          "ar": "يمكنك استخدام صفحة طلب عرض السعر لإرسال الموقع ووصف العمل والمخططات أو الصور، أو الاتصال على ‎+974 7064 9127 لترتيب معاينة للموقع."
+        }
+      },
+      {
+        "question": {
+          "en": "Can this service be combined with other contracting trades?",
+          "ar": "هل يمكن دمج هذه الخدمة مع تخصصات مقاولات أخرى؟"
+        },
+        "answer": {
+          "en": "Yes. Our 12 core trades are structured to work together under coordinated site supervision for single-source convenience.",
+          "ar": "نعم، تتكامل خدماتنا الاثنتا عشرة الأساسية تحت إشراف ميداني موحد لتسهيل التنفيذ وجودة التنسيق."
+        }
+      }
+    ],
+    "relatedSlugs": [
+      "plumbing-works",
+      "gypsum-partitions",
+      "building-maintenance"
+    ]
+  },
+  "plumbing-works": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Scope Review & Site Visit",
+          "ar": "مراجعة النطاق ومعاينة الموقع"
+        },
+        "description": {
+          "en": "Inspect site conditions and confirm technical requirements for Plumbing Works.",
+          "ar": "معاينة ظروف الموقع وتأكيد المتطلبات الفنية لأعمال أعمال السباكة والصرف الصحي."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Material & Method Confirmation",
+          "ar": "اعتماد المواد وطريقة التنفيذ"
+        },
+        "description": {
+          "en": "Agree on material specifications, sequencing, access, and safety controls.",
+          "ar": "الاتفاق على مواصفات المواد وتسلسل العمل وإجراءات الوصول والسلامة."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Supervised Execution & Testing",
+          "ar": "التنفيذ تحت الإشراف والفحص"
+        },
+        "description": {
+          "en": "Deliver coordinated work on site with dimensional, functional, and finish checks.",
+          "ar": "تنفيذ الأعمال في الموقع مع الفحص المرحلي للأبعاد والأداء والتشطيب."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "Clean Handover",
+          "ar": "التسليم النظيف"
+        },
+        "description": {
+          "en": "Complete snag verification, site housekeeping, and client walkthrough.",
+          "ar": "استكمال مراجعة الملاحظات وتنظيف الموقع وجولة التسليم مع العميل."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Mandatory PPE and organized material staging on site",
+        "Protection of adjacent finishes and existing property surfaces",
+        "Daily housekeeping and safe disposal of construction waste"
+      ],
+      "ar": [
+        "الالتزام بمعدات الحماية الشخصية وتنظيم تخزين المواد في الموقع",
+        "حماية التشطيبات المجاورة والأسطح القائمة أثناء العمل",
+        "النظافة اليومية والتخلص الآمن من المخلفات الإنشائية"
+      ]
+    },
+    "faqs": [
+      {
+        "question": {
+          "en": "How do I request a quotation for Plumbing Works in Doha?",
+          "ar": "كيف أطلب عرض سعر لأعمال أعمال السباكة والصرف الصحي في الدوحة؟"
+        },
+        "answer": {
+          "en": "Use our Request a Quote page to share your location, scope summary, and any drawings or photos, or call +974 7064 9127 to arrange a site visit.",
+          "ar": "يمكنك استخدام صفحة طلب عرض السعر لإرسال الموقع ووصف العمل والمخططات أو الصور، أو الاتصال على ‎+974 7064 9127 لترتيب معاينة للموقع."
+        }
+      },
+      {
+        "question": {
+          "en": "Can this service be combined with other contracting trades?",
+          "ar": "هل يمكن دمج هذه الخدمة مع تخصصات مقاولات أخرى؟"
+        },
+        "answer": {
+          "en": "Yes. Our 12 core trades are structured to work together under coordinated site supervision for single-source convenience.",
+          "ar": "نعم، تتكامل خدماتنا الاثنتا عشرة الأساسية تحت إشراف ميداني موحد لتسهيل التنفيذ وجودة التنسيق."
+        }
+      }
+    ],
+    "relatedSlugs": [
+      "waterproofing",
+      "electrical-works",
+      "building-maintenance"
+    ]
+  },
+  "gypsum-partitions": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Scope Review & Site Visit",
+          "ar": "مراجعة النطاق ومعاينة الموقع"
+        },
+        "description": {
+          "en": "Inspect site conditions and confirm technical requirements for Gypsum & Partitions.",
+          "ar": "معاينة ظروف الموقع وتأكيد المتطلبات الفنية لأعمال أعمال الجبس والقواطع."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Material & Method Confirmation",
+          "ar": "اعتماد المواد وطريقة التنفيذ"
+        },
+        "description": {
+          "en": "Agree on material specifications, sequencing, access, and safety controls.",
+          "ar": "الاتفاق على مواصفات المواد وتسلسل العمل وإجراءات الوصول والسلامة."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Supervised Execution & Testing",
+          "ar": "التنفيذ تحت الإشراف والفحص"
+        },
+        "description": {
+          "en": "Deliver coordinated work on site with dimensional, functional, and finish checks.",
+          "ar": "تنفيذ الأعمال في الموقع مع الفحص المرحلي للأبعاد والأداء والتشطيب."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "Clean Handover",
+          "ar": "التسليم النظيف"
+        },
+        "description": {
+          "en": "Complete snag verification, site housekeeping, and client walkthrough.",
+          "ar": "استكمال مراجعة الملاحظات وتنظيف الموقع وجولة التسليم مع العميل."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Mandatory PPE and organized material staging on site",
+        "Protection of adjacent finishes and existing property surfaces",
+        "Daily housekeeping and safe disposal of construction waste"
+      ],
+      "ar": [
+        "الالتزام بمعدات الحماية الشخصية وتنظيم تخزين المواد في الموقع",
+        "حماية التشطيبات المجاورة والأسطح القائمة أثناء العمل",
+        "النظافة اليومية والتخلص الآمن من المخلفات الإنشائية"
+      ]
+    },
+    "faqs": [
+      {
+        "question": {
+          "en": "How do I request a quotation for Gypsum & Partitions in Doha?",
+          "ar": "كيف أطلب عرض سعر لأعمال أعمال الجبس والقواطع في الدوحة؟"
+        },
+        "answer": {
+          "en": "Use our Request a Quote page to share your location, scope summary, and any drawings or photos, or call +974 7064 9127 to arrange a site visit.",
+          "ar": "يمكنك استخدام صفحة طلب عرض السعر لإرسال الموقع ووصف العمل والمخططات أو الصور، أو الاتصال على ‎+974 7064 9127 لترتيب معاينة للموقع."
+        }
+      },
+      {
+        "question": {
+          "en": "Can this service be combined with other contracting trades?",
+          "ar": "هل يمكن دمج هذه الخدمة مع تخصصات مقاولات أخرى؟"
+        },
+        "answer": {
+          "en": "Yes. Our 12 core trades are structured to work together under coordinated site supervision for single-source convenience.",
+          "ar": "نعم، تتكامل خدماتنا الاثنتا عشرة الأساسية تحت إشراف ميداني موحد لتسهيل التنفيذ وجودة التنسيق."
+        }
+      }
+    ],
+    "relatedSlugs": [
+      "painting-tiles",
+      "electrical-works",
+      "furniture-carpentry"
+    ]
+  },
+  "painting-tiles": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Scope Review & Site Visit",
+          "ar": "مراجعة النطاق ومعاينة الموقع"
+        },
+        "description": {
+          "en": "Inspect site conditions and confirm technical requirements for Painting & Tiles.",
+          "ar": "معاينة ظروف الموقع وتأكيد المتطلبات الفنية لأعمال أعمال الدهانات والبلاط."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Material & Method Confirmation",
+          "ar": "اعتماد المواد وطريقة التنفيذ"
+        },
+        "description": {
+          "en": "Agree on material specifications, sequencing, access, and safety controls.",
+          "ar": "الاتفاق على مواصفات المواد وتسلسل العمل وإجراءات الوصول والسلامة."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Supervised Execution & Testing",
+          "ar": "التنفيذ تحت الإشراف والفحص"
+        },
+        "description": {
+          "en": "Deliver coordinated work on site with dimensional, functional, and finish checks.",
+          "ar": "تنفيذ الأعمال في الموقع مع الفحص المرحلي للأبعاد والأداء والتشطيب."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "Clean Handover",
+          "ar": "التسليم النظيف"
+        },
+        "description": {
+          "en": "Complete snag verification, site housekeeping, and client walkthrough.",
+          "ar": "استكمال مراجعة الملاحظات وتنظيف الموقع وجولة التسليم مع العميل."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Mandatory PPE and organized material staging on site",
+        "Protection of adjacent finishes and existing property surfaces",
+        "Daily housekeeping and safe disposal of construction waste"
+      ],
+      "ar": [
+        "الالتزام بمعدات الحماية الشخصية وتنظيم تخزين المواد في الموقع",
+        "حماية التشطيبات المجاورة والأسطح القائمة أثناء العمل",
+        "النظافة اليومية والتخلص الآمن من المخلفات الإنشائية"
+      ]
+    },
+    "faqs": [
+      {
+        "question": {
+          "en": "How do I request a quotation for Painting & Tiles in Doha?",
+          "ar": "كيف أطلب عرض سعر لأعمال أعمال الدهانات والبلاط في الدوحة؟"
+        },
+        "answer": {
+          "en": "Use our Request a Quote page to share your location, scope summary, and any drawings or photos, or call +974 7064 9127 to arrange a site visit.",
+          "ar": "يمكنك استخدام صفحة طلب عرض السعر لإرسال الموقع ووصف العمل والمخططات أو الصور، أو الاتصال على ‎+974 7064 9127 لترتيب معاينة للموقع."
+        }
+      },
+      {
+        "question": {
+          "en": "Can this service be combined with other contracting trades?",
+          "ar": "هل يمكن دمج هذه الخدمة مع تخصصات مقاولات أخرى؟"
+        },
+        "answer": {
+          "en": "Yes. Our 12 core trades are structured to work together under coordinated site supervision for single-source convenience.",
+          "ar": "نعم، تتكامل خدماتنا الاثنتا عشرة الأساسية تحت إشراف ميداني موحد لتسهيل التنفيذ وجودة التنسيق."
+        }
+      }
+    ],
+    "relatedSlugs": [
+      "masonry-plastering",
+      "gypsum-partitions",
+      "waterproofing"
+    ]
+  },
+  "furniture-carpentry": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Scope Review & Site Visit",
+          "ar": "مراجعة النطاق ومعاينة الموقع"
+        },
+        "description": {
+          "en": "Inspect site conditions and confirm technical requirements for Furniture Carpentry.",
+          "ar": "معاينة ظروف الموقع وتأكيد المتطلبات الفنية لأعمال أعمال النجارة والأثاث."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Material & Method Confirmation",
+          "ar": "اعتماد المواد وطريقة التنفيذ"
+        },
+        "description": {
+          "en": "Agree on material specifications, sequencing, access, and safety controls.",
+          "ar": "الاتفاق على مواصفات المواد وتسلسل العمل وإجراءات الوصول والسلامة."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Supervised Execution & Testing",
+          "ar": "التنفيذ تحت الإشراف والفحص"
+        },
+        "description": {
+          "en": "Deliver coordinated work on site with dimensional, functional, and finish checks.",
+          "ar": "تنفيذ الأعمال في الموقع مع الفحص المرحلي للأبعاد والأداء والتشطيب."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "Clean Handover",
+          "ar": "التسليم النظيف"
+        },
+        "description": {
+          "en": "Complete snag verification, site housekeeping, and client walkthrough.",
+          "ar": "استكمال مراجعة الملاحظات وتنظيف الموقع وجولة التسليم مع العميل."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Mandatory PPE and organized material staging on site",
+        "Protection of adjacent finishes and existing property surfaces",
+        "Daily housekeeping and safe disposal of construction waste"
+      ],
+      "ar": [
+        "الالتزام بمعدات الحماية الشخصية وتنظيم تخزين المواد في الموقع",
+        "حماية التشطيبات المجاورة والأسطح القائمة أثناء العمل",
+        "النظافة اليومية والتخلص الآمن من المخلفات الإنشائية"
+      ]
+    },
+    "faqs": [
+      {
+        "question": {
+          "en": "How do I request a quotation for Furniture Carpentry in Doha?",
+          "ar": "كيف أطلب عرض سعر لأعمال أعمال النجارة والأثاث في الدوحة؟"
+        },
+        "answer": {
+          "en": "Use our Request a Quote page to share your location, scope summary, and any drawings or photos, or call +974 7064 9127 to arrange a site visit.",
+          "ar": "يمكنك استخدام صفحة طلب عرض السعر لإرسال الموقع ووصف العمل والمخططات أو الصور، أو الاتصال على ‎+974 7064 9127 لترتيب معاينة للموقع."
+        }
+      },
+      {
+        "question": {
+          "en": "Can this service be combined with other contracting trades?",
+          "ar": "هل يمكن دمج هذه الخدمة مع تخصصات مقاولات أخرى؟"
+        },
+        "answer": {
+          "en": "Yes. Our 12 core trades are structured to work together under coordinated site supervision for single-source convenience.",
+          "ar": "نعم، تتكامل خدماتنا الاثنتا عشرة الأساسية تحت إشراف ميداني موحد لتسهيل التنفيذ وجودة التنسيق."
+        }
+      }
+    ],
+    "relatedSlugs": [
+      "gypsum-partitions",
+      "painting-tiles",
+      "building-maintenance"
+    ]
+  },
+  "general-contracting": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Scope Review & Site Visit",
+          "ar": "مراجعة النطاق ومعاينة الموقع"
+        },
+        "description": {
+          "en": "Inspect site conditions and confirm technical requirements for General Contracting.",
+          "ar": "معاينة ظروف الموقع وتأكيد المتطلبات الفنية لأعمال المقاولات العامة."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Material & Method Confirmation",
+          "ar": "اعتماد المواد وطريقة التنفيذ"
+        },
+        "description": {
+          "en": "Agree on material specifications, sequencing, access, and safety controls.",
+          "ar": "الاتفاق على مواصفات المواد وتسلسل العمل وإجراءات الوصول والسلامة."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Supervised Execution & Testing",
+          "ar": "التنفيذ تحت الإشراف والفحص"
+        },
+        "description": {
+          "en": "Deliver coordinated work on site with dimensional, functional, and finish checks.",
+          "ar": "تنفيذ الأعمال في الموقع مع الفحص المرحلي للأبعاد والأداء والتشطيب."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "Clean Handover",
+          "ar": "التسليم النظيف"
+        },
+        "description": {
+          "en": "Complete snag verification, site housekeeping, and client walkthrough.",
+          "ar": "استكمال مراجعة الملاحظات وتنظيف الموقع وجولة التسليم مع العميل."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Mandatory PPE and organized material staging on site",
+        "Protection of adjacent finishes and existing property surfaces",
+        "Daily housekeeping and safe disposal of construction waste"
+      ],
+      "ar": [
+        "الالتزام بمعدات الحماية الشخصية وتنظيم تخزين المواد في الموقع",
+        "حماية التشطيبات المجاورة والأسطح القائمة أثناء العمل",
+        "النظافة اليومية والتخلص الآمن من المخلفات الإنشائية"
+      ]
+    },
+    "faqs": [
+      {
+        "question": {
+          "en": "How do I request a quotation for General Contracting in Doha?",
+          "ar": "كيف أطلب عرض سعر لأعمال المقاولات العامة في الدوحة؟"
+        },
+        "answer": {
+          "en": "Use our Request a Quote page to share your location, scope summary, and any drawings or photos, or call +974 7064 9127 to arrange a site visit.",
+          "ar": "يمكنك استخدام صفحة طلب عرض السعر لإرسال الموقع ووصف العمل والمخططات أو الصور، أو الاتصال على ‎+974 7064 9127 لترتيب معاينة للموقع."
+        }
+      },
+      {
+        "question": {
+          "en": "Can this service be combined with other contracting trades?",
+          "ar": "هل يمكن دمج هذه الخدمة مع تخصصات مقاولات أخرى؟"
+        },
+        "answer": {
+          "en": "Yes. Our 12 core trades are structured to work together under coordinated site supervision for single-source convenience.",
+          "ar": "نعم، تتكامل خدماتنا الاثنتا عشرة الأساسية تحت إشراف ميداني موحد لتسهيل التنفيذ وجودة التنسيق."
+        }
+      }
+    ],
+    "relatedSlugs": [
+      "building-construction",
+      "building-maintenance",
+      "electrical-works"
+    ]
+  },
+  "civil-construction": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Scope Review & Site Visit",
+          "ar": "مراجعة النطاق ومعاينة الموقع"
+        },
+        "description": {
+          "en": "Inspect site conditions and confirm technical requirements for Civil Construction.",
+          "ar": "معاينة ظروف الموقع وتأكيد المتطلبات الفنية لأعمال الأعمال المدنية والإنشائية."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Material & Method Confirmation",
+          "ar": "اعتماد المواد وطريقة التنفيذ"
+        },
+        "description": {
+          "en": "Agree on material specifications, sequencing, access, and safety controls.",
+          "ar": "الاتفاق على مواصفات المواد وتسلسل العمل وإجراءات الوصول والسلامة."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Supervised Execution & Testing",
+          "ar": "التنفيذ تحت الإشراف والفحص"
+        },
+        "description": {
+          "en": "Deliver coordinated work on site with dimensional, functional, and finish checks.",
+          "ar": "تنفيذ الأعمال في الموقع مع الفحص المرحلي للأبعاد والأداء والتشطيب."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "Clean Handover",
+          "ar": "التسليم النظيف"
+        },
+        "description": {
+          "en": "Complete snag verification, site housekeeping, and client walkthrough.",
+          "ar": "استكمال مراجعة الملاحظات وتنظيف الموقع وجولة التسليم مع العميل."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Mandatory PPE and organized material staging on site",
+        "Protection of adjacent finishes and existing property surfaces",
+        "Daily housekeeping and safe disposal of construction waste"
+      ],
+      "ar": [
+        "الالتزام بمعدات الحماية الشخصية وتنظيم تخزين المواد في الموقع",
+        "حماية التشطيبات المجاورة والأسطح القائمة أثناء العمل",
+        "النظافة اليومية والتخلص الآمن من المخلفات الإنشائية"
+      ]
+    },
+    "faqs": [
+      {
+        "question": {
+          "en": "How do I request a quotation for Civil Construction in Doha?",
+          "ar": "كيف أطلب عرض سعر لأعمال الأعمال المدنية والإنشائية في الدوحة؟"
+        },
+        "answer": {
+          "en": "Use our Request a Quote page to share your location, scope summary, and any drawings or photos, or call +974 7064 9127 to arrange a site visit.",
+          "ar": "يمكنك استخدام صفحة طلب عرض السعر لإرسال الموقع ووصف العمل والمخططات أو الصور، أو الاتصال على ‎+974 7064 9127 لترتيب معاينة للموقع."
+        }
+      },
+      {
+        "question": {
+          "en": "Can this service be combined with other contracting trades?",
+          "ar": "هل يمكن دمج هذه الخدمة مع تخصصات مقاولات أخرى؟"
+        },
+        "answer": {
+          "en": "Yes. Our 12 core trades are structured to work together under coordinated site supervision for single-source convenience.",
+          "ar": "نعم، تتكامل خدماتنا الاثنتا عشرة الأساسية تحت إشراف ميداني موحد لتسهيل التنفيذ وجودة التنسيق."
+        }
+      }
+    ],
+    "relatedSlugs": [
+      "building-construction",
+      "masonry-plastering",
+      "shuttering-carpentry",
+      "steel-metal-works"
+    ]
+  },
+  "renovation-and-fit-out": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Scope Review & Site Visit",
+          "ar": "مراجعة النطاق ومعاينة الموقع"
+        },
+        "description": {
+          "en": "Inspect site conditions and confirm technical requirements for Renovation & Fit-Out.",
+          "ar": "معاينة ظروف الموقع وتأكيد المتطلبات الفنية لأعمال التجديد والتشطيبات الداخلية."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Material & Method Confirmation",
+          "ar": "اعتماد المواد وطريقة التنفيذ"
+        },
+        "description": {
+          "en": "Agree on material specifications, sequencing, access, and safety controls.",
+          "ar": "الاتفاق على مواصفات المواد وتسلسل العمل وإجراءات الوصول والسلامة."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Supervised Execution & Testing",
+          "ar": "التنفيذ تحت الإشراف والفحص"
+        },
+        "description": {
+          "en": "Deliver coordinated work on site with dimensional, functional, and finish checks.",
+          "ar": "تنفيذ الأعمال في الموقع مع الفحص المرحلي للأبعاد والأداء والتشطيب."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "Clean Handover",
+          "ar": "التسليم النظيف"
+        },
+        "description": {
+          "en": "Complete snag verification, site housekeeping, and client walkthrough.",
+          "ar": "استكمال مراجعة الملاحظات وتنظيف الموقع وجولة التسليم مع العميل."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Mandatory PPE and organized material staging on site",
+        "Protection of adjacent finishes and existing property surfaces",
+        "Daily housekeeping and safe disposal of construction waste"
+      ],
+      "ar": [
+        "الالتزام بمعدات الحماية الشخصية وتنظيم تخزين المواد في الموقع",
+        "حماية التشطيبات المجاورة والأسطح القائمة أثناء العمل",
+        "النظافة اليومية والتخلص الآمن من المخلفات الإنشائية"
+      ]
+    },
+    "faqs": [
+      {
+        "question": {
+          "en": "How do I request a quotation for Renovation & Fit-Out in Doha?",
+          "ar": "كيف أطلب عرض سعر لأعمال التجديد والتشطيبات الداخلية في الدوحة؟"
+        },
+        "answer": {
+          "en": "Use our Request a Quote page to share your location, scope summary, and any drawings or photos, or call +974 7064 9127 to arrange a site visit.",
+          "ar": "يمكنك استخدام صفحة طلب عرض السعر لإرسال الموقع ووصف العمل والمخططات أو الصور، أو الاتصال على ‎+974 7064 9127 لترتيب معاينة للموقع."
+        }
+      },
+      {
+        "question": {
+          "en": "Can this service be combined with other contracting trades?",
+          "ar": "هل يمكن دمج هذه الخدمة مع تخصصات مقاولات أخرى؟"
+        },
+        "answer": {
+          "en": "Yes. Our 12 core trades are structured to work together under coordinated site supervision for single-source convenience.",
+          "ar": "نعم، تتكامل خدماتنا الاثنتا عشرة الأساسية تحت إشراف ميداني موحد لتسهيل التنفيذ وجودة التنسيق."
+        }
+      }
+    ],
+    "relatedSlugs": [
+      "gypsum-partitions",
+      "painting-tiles",
+      "furniture-carpentry"
+    ]
+  },
+  "mep-works": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Scope Review & Site Visit",
+          "ar": "مراجعة النطاق ومعاينة الموقع"
+        },
+        "description": {
+          "en": "Inspect site conditions and confirm technical requirements for MEP Works.",
+          "ar": "معاينة ظروف الموقع وتأكيد المتطلبات الفنية لأعمال الأعمال الكهروميكانيكية."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Material & Method Confirmation",
+          "ar": "اعتماد المواد وطريقة التنفيذ"
+        },
+        "description": {
+          "en": "Agree on material specifications, sequencing, access, and safety controls.",
+          "ar": "الاتفاق على مواصفات المواد وتسلسل العمل وإجراءات الوصول والسلامة."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Supervised Execution & Testing",
+          "ar": "التنفيذ تحت الإشراف والفحص"
+        },
+        "description": {
+          "en": "Deliver coordinated work on site with dimensional, functional, and finish checks.",
+          "ar": "تنفيذ الأعمال في الموقع مع الفحص المرحلي للأبعاد والأداء والتشطيب."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "Clean Handover",
+          "ar": "التسليم النظيف"
+        },
+        "description": {
+          "en": "Complete snag verification, site housekeeping, and client walkthrough.",
+          "ar": "استكمال مراجعة الملاحظات وتنظيف الموقع وجولة التسليم مع العميل."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Mandatory PPE and organized material staging on site",
+        "Protection of adjacent finishes and existing property surfaces",
+        "Daily housekeeping and safe disposal of construction waste"
+      ],
+      "ar": [
+        "الالتزام بمعدات الحماية الشخصية وتنظيم تخزين المواد في الموقع",
+        "حماية التشطيبات المجاورة والأسطح القائمة أثناء العمل",
+        "النظافة اليومية والتخلص الآمن من المخلفات الإنشائية"
+      ]
+    },
+    "faqs": [
+      {
+        "question": {
+          "en": "How do I request a quotation for MEP Works in Doha?",
+          "ar": "كيف أطلب عرض سعر لأعمال الأعمال الكهروميكانيكية في الدوحة؟"
+        },
+        "answer": {
+          "en": "Use our Request a Quote page to share your location, scope summary, and any drawings or photos, or call +974 7064 9127 to arrange a site visit.",
+          "ar": "يمكنك استخدام صفحة طلب عرض السعر لإرسال الموقع ووصف العمل والمخططات أو الصور، أو الاتصال على ‎+974 7064 9127 لترتيب معاينة للموقع."
+        }
+      },
+      {
+        "question": {
+          "en": "Can this service be combined with other contracting trades?",
+          "ar": "هل يمكن دمج هذه الخدمة مع تخصصات مقاولات أخرى؟"
+        },
+        "answer": {
+          "en": "Yes. Our 12 core trades are structured to work together under coordinated site supervision for single-source convenience.",
+          "ar": "نعم، تتكامل خدماتنا الاثنتا عشرة الأساسية تحت إشراف ميداني موحد لتسهيل التنفيذ وجودة التنسيق."
+        }
+      }
+    ],
+    "relatedSlugs": [
+      "electrical-works",
+      "plumbing-works",
+      "building-maintenance"
+    ]
+  },
+  "facility-maintenance": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Scope Review & Site Visit",
+          "ar": "مراجعة النطاق ومعاينة الموقع"
+        },
+        "description": {
+          "en": "Inspect site conditions and confirm technical requirements for Facility Maintenance.",
+          "ar": "معاينة ظروف الموقع وتأكيد المتطلبات الفنية لأعمال صيانة المرافق والعقارات."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Material & Method Confirmation",
+          "ar": "اعتماد المواد وطريقة التنفيذ"
+        },
+        "description": {
+          "en": "Agree on material specifications, sequencing, access, and safety controls.",
+          "ar": "الاتفاق على مواصفات المواد وتسلسل العمل وإجراءات الوصول والسلامة."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Supervised Execution & Testing",
+          "ar": "التنفيذ تحت الإشراف والفحص"
+        },
+        "description": {
+          "en": "Deliver coordinated work on site with dimensional, functional, and finish checks.",
+          "ar": "تنفيذ الأعمال في الموقع مع الفحص المرحلي للأبعاد والأداء والتشطيب."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "Clean Handover",
+          "ar": "التسليم النظيف"
+        },
+        "description": {
+          "en": "Complete snag verification, site housekeeping, and client walkthrough.",
+          "ar": "استكمال مراجعة الملاحظات وتنظيف الموقع وجولة التسليم مع العميل."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Mandatory PPE and organized material staging on site",
+        "Protection of adjacent finishes and existing property surfaces",
+        "Daily housekeeping and safe disposal of construction waste"
+      ],
+      "ar": [
+        "الالتزام بمعدات الحماية الشخصية وتنظيم تخزين المواد في الموقع",
+        "حماية التشطيبات المجاورة والأسطح القائمة أثناء العمل",
+        "النظافة اليومية والتخلص الآمن من المخلفات الإنشائية"
+      ]
+    },
+    "faqs": [
+      {
+        "question": {
+          "en": "How do I request a quotation for Facility Maintenance in Doha?",
+          "ar": "كيف أطلب عرض سعر لأعمال صيانة المرافق والعقارات في الدوحة؟"
+        },
+        "answer": {
+          "en": "Use our Request a Quote page to share your location, scope summary, and any drawings or photos, or call +974 7064 9127 to arrange a site visit.",
+          "ar": "يمكنك استخدام صفحة طلب عرض السعر لإرسال الموقع ووصف العمل والمخططات أو الصور، أو الاتصال على ‎+974 7064 9127 لترتيب معاينة للموقع."
+        }
+      },
+      {
+        "question": {
+          "en": "Can this service be combined with other contracting trades?",
+          "ar": "هل يمكن دمج هذه الخدمة مع تخصصات مقاولات أخرى؟"
+        },
+        "answer": {
+          "en": "Yes. Our 12 core trades are structured to work together under coordinated site supervision for single-source convenience.",
+          "ar": "نعم، تتكامل خدماتنا الاثنتا عشرة الأساسية تحت إشراف ميداني موحد لتسهيل التنفيذ وجودة التنسيق."
+        }
+      }
+    ],
+    "relatedSlugs": [
+      "building-maintenance",
+      "waterproofing",
+      "electrical-works",
+      "plumbing-works"
+    ]
+  },
+  "cleaning-and-manpower-supply": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Scope Review & Site Visit",
+          "ar": "مراجعة النطاق ومعاينة الموقع"
+        },
+        "description": {
+          "en": "Inspect site conditions and confirm technical requirements for Cleaning & Manpower Supply.",
+          "ar": "معاينة ظروف الموقع وتأكيد المتطلبات الفنية لأعمال النظافة وتوريد العمالة الفنية."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Material & Method Confirmation",
+          "ar": "اعتماد المواد وطريقة التنفيذ"
+        },
+        "description": {
+          "en": "Agree on material specifications, sequencing, access, and safety controls.",
+          "ar": "الاتفاق على مواصفات المواد وتسلسل العمل وإجراءات الوصول والسلامة."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Supervised Execution & Testing",
+          "ar": "التنفيذ تحت الإشراف والفحص"
+        },
+        "description": {
+          "en": "Deliver coordinated work on site with dimensional, functional, and finish checks.",
+          "ar": "تنفيذ الأعمال في الموقع مع الفحص المرحلي للأبعاد والأداء والتشطيب."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "Clean Handover",
+          "ar": "التسليم النظيف"
+        },
+        "description": {
+          "en": "Complete snag verification, site housekeeping, and client walkthrough.",
+          "ar": "استكمال مراجعة الملاحظات وتنظيف الموقع وجولة التسليم مع العميل."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Mandatory PPE and organized material staging on site",
+        "Protection of adjacent finishes and existing property surfaces",
+        "Daily housekeeping and safe disposal of construction waste"
+      ],
+      "ar": [
+        "الالتزام بمعدات الحماية الشخصية وتنظيم تخزين المواد في الموقع",
+        "حماية التشطيبات المجاورة والأسطح القائمة أثناء العمل",
+        "النظافة اليومية والتخلص الآمن من المخلفات الإنشائية"
+      ]
+    },
+    "faqs": [
+      {
+        "question": {
+          "en": "How do I request a quotation for Cleaning & Manpower Supply in Doha?",
+          "ar": "كيف أطلب عرض سعر لأعمال النظافة وتوريد العمالة الفنية في الدوحة؟"
+        },
+        "answer": {
+          "en": "Use our Request a Quote page to share your location, scope summary, and any drawings or photos, or call +974 7064 9127 to arrange a site visit.",
+          "ar": "يمكنك استخدام صفحة طلب عرض السعر لإرسال الموقع ووصف العمل والمخططات أو الصور، أو الاتصال على ‎+974 7064 9127 لترتيب معاينة للموقع."
+        }
+      },
+      {
+        "question": {
+          "en": "Can this service be combined with other contracting trades?",
+          "ar": "هل يمكن دمج هذه الخدمة مع تخصصات مقاولات أخرى؟"
+        },
+        "answer": {
+          "en": "Yes. Our 12 core trades are structured to work together under coordinated site supervision for single-source convenience.",
+          "ar": "نعم، تتكامل خدماتنا الاثنتا عشرة الأساسية تحت إشراف ميداني موحد لتسهيل التنفيذ وجودة التنسيق."
+        }
+      }
+    ],
+    "relatedSlugs": [
+      "building-maintenance",
+      "painting-tiles"
+    ]
+  },
+  "default": {
+    "processSteps": [
+      {
+        "step": "01",
+        "title": {
+          "en": "Site Assessment",
+          "ar": "معاينة الموقع"
+        },
+        "description": {
+          "en": "Review drawings, site access, and property requirements.",
+          "ar": "مراجعة المخططات وإمكانية الوصول ومتطلبات العقار."
+        }
+      },
+      {
+        "step": "02",
+        "title": {
+          "en": "Scope & Specification",
+          "ar": "تحديد النطاق والمواصفات"
+        },
+        "description": {
+          "en": "Define clear deliverables, materials, and sequencing.",
+          "ar": "تحديد البنود والمواد وتسلسل التنفيذ بوضوح."
+        }
+      },
+      {
+        "step": "03",
+        "title": {
+          "en": "Coordinated Execution",
+          "ar": "التنفيذ المنسق"
+        },
+        "description": {
+          "en": "Execute under site supervision with stage quality checks.",
+          "ar": "التنفيذ تحت إشراف ميداني مع الفحص المرحلي للجودة."
+        }
+      },
+      {
+        "step": "04",
+        "title": {
+          "en": "Final Review & Handover",
+          "ar": "المراجعة والتسليم"
+        },
+        "description": {
+          "en": "Complete final checks, clean the area, and hand over.",
+          "ar": "إجراء الفحص النهائي وتنظيف الموقع والتسليم."
+        }
+      }
+    ],
+    "safetyNotes": {
+      "en": [
+        "Mandatory PPE and organized material staging",
+        "Protection of adjacent property surfaces",
+        "Daily cleanup and safe waste disposal"
+      ],
+      "ar": [
+        "الالتزام بمعدات الحماية الشخصية وتنظيم الموقع",
+        "حماية الأسطح والتشطيبات المجاورة",
+        "التنظيف اليومي والتخلص الآمن من المخلفات"
+      ]
+    },
+    "faqs": [],
+    "relatedSlugs": []
+  }
+}

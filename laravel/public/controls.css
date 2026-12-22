@@ -1,0 +1,28 @@
+[hidden]{display:none!important}
+[data-lang][aria-pressed=true]{background:#082840;color:white}
+[data-lang][aria-pressed=false]{background:#f4f5f6;color:#485563}
+.panel{background:white;border:1px solid #dce2e8;padding:1.25rem;margin-bottom:1rem;color:#082840;overflow-wrap:anywhere}
+.panel label{display:block;margin:1rem 0;font-size:.85rem;font-weight:600}
+.panel :is(input:not([type=checkbox]),textarea,select){display:block;background:#fff;padding:.7rem;width:100%;margin-top:.3rem;border:1px solid #ccd5dc;font-weight:400}
+.panel button,[data-result] button{background:#082840;color:white;font-weight:600;padding:.7rem 1rem;font-size:.85rem}
+.panel button[data-delete]{background:#9b2334}
+[data-module][aria-current=page],[role=tab][aria-selected=true]{background:#082840!important;color:white!important}
+[data-module][aria-current=page]{background:#c49a35!important;color:#061b2c!important}
+[role=tab][aria-selected=false]{background:#f4f5f6;color:#485563;border-color:#dce2e8}
+header nav a[aria-current=page]{box-shadow:inset 0 -2px #c49a35;background:#f4f5f6;color:#082840}
+[role=dialog] nav a[aria-current=page]{background:#082840;color:white}
+[data-result]:not(:empty){padding:1rem;background:#f4f5f6;margin-top:1rem;color:#8d1626;white-space:pre-line}
+[data-result].success{color:#082840;border-inline-start:4px solid #c49a35}
+[data-result] button{display:block;margin-top:1rem}
+[data-submit] label:has(input[name="serviceIds[]"]:checked){border-color:#082840;background:#0828400d;font-weight:600}
+[data-submit] [aria-invalid=true]{border-color:#9b2334}
+[data-submit] button:disabled{opacity:.55}
+.compare{position:relative;aspect-ratio:16/9}
+.compare img,.compare input{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.compare img+img{clip-path:inset(0 50% 0 0)}
+.compare input{opacity:.55;cursor:ew-resize}
+#gallery[open]{margin:auto;display:flex;align-items:center;background:#061b2c;color:white}
+#gallery::backdrop{background:#061b2cdd}
+#gallery img{max-height:80vh;max-width:75vw}
+#gallery button{padding:1rem}
+@media(max-width:1023px){aside.drawer{display:block!important;position:fixed;inset:0 auto 0 0;z-index:60;width:min(80vw,18rem);background:#061b2c;overflow:auto}}
