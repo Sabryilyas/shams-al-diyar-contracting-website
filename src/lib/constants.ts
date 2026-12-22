@@ -118,6 +118,38 @@ export const DEFAULT_SEO_SETTINGS: SeoSettings = {
   canonicalBaseUrl: 'https://shamsaldiyar.qa',
 };
 
+function normalizeBaseUrl(rawUrl: string): string {
+  const trimmed = rawUrl.trim().replace(/\/+$/, '');
+  if (!trimmed) return '';
+  if (trimmed.startsWith('http://') || trimmed.startsWith('https://')) {
+    return trimmed;
+  }
+  return `https://${trimmed}`;
+}
+
+/**
+ * Resolves the active site base URL for metadataBase, OpenGraph, sitemap, and robots:
+ * NEXT_PUBLIC_SITE_URL -> VERCEL_PROJECT_PRODUCTION_URL -> VERCEL_URL -> DEFAULT_SEO_SETTINGS.canonicalBaseUrl
+ */
+export function getSiteBaseUrl(): string {
+  const explicitUrl = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (explicitUrl) {
+    return normalizeBaseUrl(explicitUrl);
+  }
+
+  const vercelProdUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercelProdUrl) {
+    return normalizeBaseUrl(vercelProdUrl);
+  }
+
+  const vercelPreviewUrl = process.env.VERCEL_URL?.trim();
+  if (vercelPreviewUrl) {
+    return normalizeBaseUrl(vercelPreviewUrl);
+  }
+
+  return normalizeBaseUrl(DEFAULT_SEO_SETTINGS.canonicalBaseUrl);
+}
+
 /**
  * 12 documented Company Profile services (`published`) followed by
  * 6 broader brief categories (`pending_approval`) subject to management confirmation.

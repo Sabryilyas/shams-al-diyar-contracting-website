@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { AlertCircle, CheckCircle2, FileCheck2, Send } from 'lucide-react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { FileUploader } from '@/components/shared/FileUploader';
 import { getDictionary, getLocalizedText } from '@/i18n/use-dictionary';
 import { BRAND_ASSETS, COMPANY_FACTS } from '@/lib/constants';
@@ -43,9 +43,9 @@ export function QuotationForm({ locale, initialServiceSlug }: QuotationFormProps
   }, [initialServiceSlug, state.services]);
 
   const {
+    control,
     register,
     handleSubmit,
-    watch,
     setValue,
     reset,
     formState: { errors, isSubmitting },
@@ -74,7 +74,8 @@ export function QuotationForm({ locale, initialServiceSlug }: QuotationFormProps
     setValue('serviceIds', [preselectedServiceId], { shouldValidate: false });
   }, [preselectedServiceId, setValue]);
 
-  const selectedServiceIds = watch('serviceIds') ?? [];
+  const watchedServiceIds = useWatch({ control, name: 'serviceIds' });
+  const selectedServiceIds = watchedServiceIds ?? [];
 
   const toggleService = (serviceId: string) => {
     const exists = selectedServiceIds.includes(serviceId);

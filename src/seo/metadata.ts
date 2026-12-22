@@ -3,6 +3,7 @@ import {
   BRAND_ASSETS,
   COMPANY_FACTS,
   DEFAULT_SEO_SETTINGS,
+  getSiteBaseUrl,
 } from '@/lib/constants';
 import type { Locale } from '@/types';
 
@@ -38,7 +39,7 @@ export function buildPageMetadata({
   ogImage,
   noIndex = false,
 }: BuildPageMetadataParams): Metadata {
-  const baseUrl = DEFAULT_SEO_SETTINGS.canonicalBaseUrl.replace(/\/+$/, '');
+  const baseUrl = getSiteBaseUrl();
   const subPath = normalizeSubPath(pathname);
 
   const enUrl = `${baseUrl}/en${subPath}`;
@@ -110,7 +111,7 @@ export function buildPageMetadata({
  * verified company facts (no fabricated ratings, CR numbers, hours, or GPS).
  */
 export function buildOrganizationJsonLd(locale: Locale) {
-  const baseUrl = DEFAULT_SEO_SETTINGS.canonicalBaseUrl.replace(/\/+$/, '');
+  const baseUrl = getSiteBaseUrl();
   const isAr = locale === 'ar';
 
   return {

@@ -289,6 +289,17 @@ npm run start
 
 ---
 
+## Deploying to Vercel
+
+This repository is pre-configured for zero-config Vercel deployment (`vercel.json` + `engines.node >= 20.0.0` in `package.json`):
+
+1. **Import Repository:** In Vercel, select **Add New Project** and import `https://github.com/Sabryilyas/shams-al-diyar-contracting-website`.
+2. **Framework Preset:** Next.js is automatically detected (`framework: "nextjs"`, default `npm run build` and `.next` output).
+3. **Environment Variables (Optional):** `NEXT_PUBLIC_SITE_URL` (see [`.env.example`](.env.example)) is optional. When omitted, `getSiteBaseUrl()` automatically resolves `NEXT_PUBLIC_SITE_URL` → `https://$VERCEL_PROJECT_PRODUCTION_URL` → `https://$VERCEL_URL` → `DEFAULT_SEO_SETTINGS.canonicalBaseUrl` so Preview and Production deployments generate valid `metadataBase`, OpenGraph, `/sitemap.xml`, and `/robots.txt` URLs immediately, even before a custom domain is attached.
+4. **Custom Domain:** Once your official domain (e.g. `https://shamsaldiyar.qa`) is connected in Vercel **Settings → Domains**, optionally set `NEXT_PUBLIC_SITE_URL` to match it and redeploy.
+
+---
+
 ## Demo Mode Behavior (`DEMO_MODE = true`)
 
 The application currently runs with `export const DEMO_MODE = true;` in `src/lib/constants.ts`:
