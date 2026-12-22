@@ -1,6 +1,7 @@
 <?php
 // Real HTTP, separate SQL database, ephemeral key, no external mail or fixtures.
-use Illuminate\Support\Facades\{DB,Mail,Storage,Crypt};
+use Illuminate\Http\Request as LaravelRequest;
+use Illuminate\Support\Facades\{Auth,DB,Http,Mail,Storage,Crypt};
 use App\Models\User;
 
 chdir(dirname(__DIR__));
@@ -14,7 +15,9 @@ $base='http://'.$address;
 foreach(['DB_CONNECTION'=>'sqlite','DB_DATABASE'=>$tmp,'DB_URL'=>'','APP_KEY'=>'base64:'.base64_encode(random_bytes(32)),
     'APP_ENV'=>'local','APP_DEBUG'=>'false','APP_URL'=>$base,'SESSION_DRIVER'=>'database','SESSION_SECURE_COOKIE'=>'false',
     'MAIL_MAILER'=>'array','MAIL_DESK'=>'desk@example.test','QUEUE_CONNECTION'=>'database','CACHE_STORE'=>'database',
-    'BCRYPT_ROUNDS'=>'5','CRON_SECRET'=>bin2hex(random_bytes(24)),'SHAMS_PRIVATE'=>$tmp.'-files'] as $k=>$v) {
+    'BCRYPT_ROUNDS'=>'5','CRON_SECRET'=>bin2hex(random_bytes(24)),'SHAMS_PRIVATE'=>$tmp.'-files',
+    'SUPABASE_URL'=>'https://example-project.supabase.co','SUPABASE_PUBLISHABLE_KEY'=>'test-publishable-key',
+    'SUPABASE_SECRET_KEY'=>'test-secret-key','ADMIN_GOOGLE_EMAILS'=>'google-admin@example.test'] as $k=>$v) {
     putenv("$k=$v"); $_ENV[$k]=$_SERVER[$k]=$v;
 }
 $app=require 'bootstrap/app.php';
@@ -30,6 +33,11 @@ foreach(['admin','editor','hr_reviewer'] as $role){
     $u->role=$role;
     $u->save();
 }
+$disabledUser=new User(['email'=>'disabled@example.test','name'=>'disabled','password'=>$pass]);
+$disabledUser->role='disabled';
+$disabledUser->save();
+Illuminate\Support\Facades\Artisan::call('staff:set',['email'=>'google-staff@example.test','role'=>'hr_reviewer','--google'=>true]);
+check(User::where('email','google-staff@example.test')->where('role','hr_reviewer')->exists(),'staff:set --google');
 $log=$tmp.'.log';
 $process=proc_open([PHP_BINARY,'-d','upload_max_filesize=10M','-d','post_max_size=110M','-S',$address,'-t','public'],[1=>['file',$log,'a'],2=>['file',$log,'a']],$pipes);
 $curl=curl_init();
@@ -179,6 +187,85 @@ try{
     Illuminate\Support\Facades\Artisan::call('submissions:prune',['--apply'=>true]);
     check(DB::table('attachments')->count()===1 && DB::table('document_parts')->count()===3,'SQL retention cleanup');
     echo "All three roles, protected downloads, status updates, CMS, revision conflicts, sign-out and retention passed.\n";
+
+    $loginHtml=requestLocal('/admin-preview/login');
+    check(str_contains($loginHtml,'/api/auth/google') && str_contains($loginHtml,'Continue with Google'),'Google OAuth button on login page');
+    requestLocal('/api/auth/google',302);
+    $googleRedirect=curl_getinfo($curl,CURLINFO_REDIRECT_URL);
+    check(str_starts_with((string)$googleRedirect,'https://example-project.supabase.co/auth/v1/authorize')
+        && str_contains((string)$googleRedirect,'provider=google')
+        && str_contains((string)$googleRedirect,'code_challenge=')
+        && str_contains((string)$googleRedirect,'code_challenge_method=s256'),'Google OAuth PKCE redirect');
+    $callbackHtml=requestLocal('/admin-preview/auth/callback',200);
+    check(str_contains($callbackHtml,'/auth-callback.js') && str_contains($callbackHtml,'callback-status'),'Google OAuth fragment callback view');
+    requestLocal('/admin-preview/auth/callback?error=access_denied&error_description=User+denied',302);
+    requestLocal('/api/auth/google/token',422,json_encode([]),'POST',['Content-Type: application/json']);
+
+    Http::fake([
+        'https://example-project.supabase.co/auth/v1/token*' => Http::response(['access_token'=>'fake-pkce-access-token','token_type'=>'bearer'],200),
+        'https://example-project.supabase.co/auth/v1/user' => function($httpRequest){
+            return match($httpRequest->header('Authorization')[0] ?? ''){
+                'Bearer fake-pkce-access-token' => Http::response([
+                    'id'=>'sub-admin','email'=>'google-admin@example.test','email_confirmed_at'=>'2026-01-01T00:00:00Z',
+                    'app_metadata'=>['provider'=>'google','providers'=>['google']],
+                    'user_metadata'=>['email_verified'=>true,'full_name'=>'Google Admin'],
+                ],200),
+                'Bearer fake-editor-token' => Http::response([
+                    'id'=>'sub-editor','email'=>'editor@example.test','email_confirmed_at'=>'2026-01-01T00:00:00Z',
+                    'app_metadata'=>['provider'=>'google','providers'=>['google']],
+                ],200),
+                'Bearer fake-disabled-token' => Http::response([
+                    'id'=>'sub-disabled','email'=>'disabled@example.test','email_confirmed_at'=>'2026-01-01T00:00:00Z',
+                    'app_metadata'=>['provider'=>'google','providers'=>['google']],
+                ],200),
+                'Bearer fake-unauth-token' => Http::response([
+                    'id'=>'sub-unauth','email'=>'stranger@example.test','email_confirmed_at'=>'2026-01-01T00:00:00Z',
+                    'app_metadata'=>['provider'=>'google','providers'=>['google']],
+                ],200),
+                'Bearer fake-unverified-token' => Http::response([
+                    'id'=>'sub-unverified','email'=>'google-admin@example.test',
+                    'app_metadata'=>['provider'=>'google','providers'=>['google']],
+                    'user_metadata'=>['email_verified'=>false],
+                ],200),
+                default => Http::response(['message'=>'Invalid JWT'],401),
+            };
+        },
+    ]);
+
+    $kernel=$app->make(Illuminate\Contracts\Http\Kernel::class);
+    $dispatch=function(string $uri,string $method='GET',array $data=[],array $cookies=[],array $headers=[])use($kernel){
+        $server=['HTTP_HOST'=>'127.0.0.1:8000','REMOTE_ADDR'=>'127.0.0.2'];
+        foreach($headers as $name=>$val) $server['HTTP_'.strtoupper(str_replace('-','_',$name))]=$val;
+        $req=LaravelRequest::create($uri,$method,$data,$cookies,[],$server);
+        $res=$kernel->handle($req);
+        $kernel->terminate($req,$res);
+        $nextCookies=$cookies;
+        foreach($res->headers->getCookies() as $cookie) $nextCookies[$cookie->getName()]=$cookie->getValue();
+        return [$res,$nextCookies];
+    };
+
+    [$oauthStart,$oauthCookies]=$dispatch('/api/auth/google');
+    check($oauthStart->getStatusCode()===302,'In-process Google OAuth start');
+    [$pkceRes]=$dispatch('/admin-preview/auth/callback?code=test-pkce-code','GET',[],$oauthCookies);
+    check($pkceRes->getStatusCode()===302 && str_ends_with((string)$pkceRes->headers->get('Location'),'/admin-preview'),'PKCE callback login redirect');
+    check(User::where('email','google-admin@example.test')->where('role','admin')->whereNotNull('email_verified_at')->exists(),'Admin auto-provisioning via ADMIN_GOOGLE_EMAILS');
+    check(Auth::check() && Auth::user()->email==='google-admin@example.test','Admin authenticated after PKCE callback');
+    Auth::logout();
+
+    [$cbRes,$cbCookies]=$dispatch('/admin-preview/auth/callback');
+    check(preg_match('/name="_token" value="([^"]+)"/',(string)$cbRes->getContent(),$tokenMatch)===1,'Callback CSRF token');
+    $cbCsrf=$tokenMatch[1];
+
+    [$editorRes]=$dispatch('/api/auth/google/token','POST',['access_token'=>'fake-editor-token'],$cbCookies,['Accept'=>'application/json','X-CSRF-TOKEN'=>$cbCsrf]);
+    check($editorRes->getStatusCode()===200 && json_decode((string)$editorRes->getContent(),true)['redirect']==='/admin-preview','Token login for active editor');
+    check(Auth::check() && Auth::user()->email==='editor@example.test','Editor authenticated via Google token');
+    Auth::logout();
+
+    foreach(['fake-disabled-token','fake-unauth-token','fake-unverified-token','bad-token'] as $badToken){
+        [$failRes]=$dispatch('/api/auth/google/token','POST',['access_token'=>$badToken],$cbCookies,['Accept'=>'application/json','X-CSRF-TOKEN'=>$cbCsrf]);
+        check($failRes->getStatusCode()===422 && !Auth::check(),"Rejected unauthorized/invalid token: $badToken");
+    }
+    echo "Google OAuth PKCE redirect, callback exchange, token verification and strict authorization passed.\n";
 }catch(Throwable $failure){
     fwrite(STDERR,$failure->getMessage()."\n");
 }finally{

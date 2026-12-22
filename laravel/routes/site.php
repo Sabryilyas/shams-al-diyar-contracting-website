@@ -1,5 +1,5 @@
 <?php
-use App\Http\Controllers\{ContentController,SubmissionController,DocumentController};
+use App\Http\Controllers\{ContentController,SubmissionController,DocumentController,GoogleAuthController};
 use App\Site;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\{Auth,DB,Route};
@@ -17,6 +17,9 @@ Route::get('/sitemap.xml',function(){
     return response('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'.implode('',array_map(fn($u)=>'<url><loc>'.e($u).'</loc></url>',$urls)).'</urlset>',200,['Content-Type'=>'application/xml']);
 });
 Route::get('/admin-preview/login',fn()=>Auth::check()?redirect('/admin-preview'):view('login'))->name('login');
+Route::get('/api/auth/google',[GoogleAuthController::class,'redirect'])->middleware('throttle:10,1,login');
+Route::get('/admin-preview/auth/callback',[GoogleAuthController::class,'callback']);
+Route::post('/api/auth/google/token',[GoogleAuthController::class,'token'])->middleware('throttle:10,1,login');
 Route::post('/api/auth/signin',function(Request $r){
     $credentials=$r->validate(['email'=>'required|string|email|max:254','password'=>'required|string|max:255']);
     $credentials['email']=strtolower($credentials['email']);

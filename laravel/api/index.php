@@ -18,7 +18,8 @@ foreach([
     putenv("$name=$value");
     $_ENV[$name]=$_SERVER[$name]=$value;
 }
-if(!getenv('APP_KEY') || !getenv('DB_URL') || !preg_match('~^postgres(ql)?://~',getenv('DB_URL'))){
+$dbUrl=getenv('DB_URL')?:getenv('DATABASE_URL');
+if(!getenv('APP_KEY') || !$dbUrl || !preg_match('~^postgres(ql)?://~',$dbUrl)){
     http_response_code(503);
     exit('Database and application configuration required.');
 }

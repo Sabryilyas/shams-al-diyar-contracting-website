@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "",
-  "buildCommand": "mkdir -p dist && cp -R public/images public/files public/site.css public/controls.css public/site.js public/favicon.ico public/robots.txt dist/",
+  "buildCommand": "mkdir -p dist && cp -R public/images public/files public/site.css public/controls.css public/site.js public/auth-callback.js public/favicon.ico public/robots.txt dist/",
   "outputDirectory": "dist",
   "functions": {
     "api/index.php": {
