@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Clock,
   Edit3,
+  Loader2,
   Plus,
   Search,
   Star,
@@ -101,10 +102,12 @@ export function ServicesModule() {
   const [searchQuery, setSearchQuery] = useState('');
   const [editingId, setEditingId] = useState<string | 'new' | null>(null);
   const [form, setForm] = useState<ServiceFormState>(() => emptyServiceForm(state.services.length + 1));
-  const [toast, setToast] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
 
-  const showToast = (msg: string) => {
-    setToast(msg);
+  const showToast = (message: string, tone: 'success' | 'error' = 'success') => {
+    setToast({ message, tone });
     setTimeout(() => setToast(null), 4000);
   };
 
@@ -132,18 +135,25 @@ export function ServicesModule() {
     setEditingId(service.id);
   };
 
-  const handleToggleStatus = (service: ServiceItem) => {
+  const handleToggleStatus = async (service: ServiceItem) => {
     const nextStatus: ServiceStatus =
       service.status === 'published' ? 'pending_approval' : 'published';
-    setServiceStatus(service.id, nextStatus);
-    showToast(
-      `"${service.title.en}" moved to ${
-        nextStatus === 'published' ? 'Published' : 'Pending Management Approval'
-      }.`
-    );
+    setBusyId(service.id);
+    try {
+      await setServiceStatus(service.id, nextStatus);
+      showToast(
+        `"${service.title.en}" moved to ${
+          nextStatus === 'published' ? 'Published' : 'Pending Management Approval'
+        }.`
+      );
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to update service status.', 'error');
+    } finally {
+      setBusyId(null);
+    }
   };
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     const resolvedSlug = slugify(form.slug || form.titleEn) || `service-${Date.now()}`;
     const payload = {
@@ -172,20 +182,34 @@ export function ServicesModule() {
       featured: form.featured,
     };
 
-    if (editingId === 'new') {
-      addService(payload);
-      showToast(`Added service "${payload.title.en}".`);
-    } else if (editingId) {
-      updateService(editingId, payload);
-      showToast(`Updated service "${payload.title.en}".`);
+    setIsSaving(true);
+    try {
+      if (editingId === 'new') {
+        await addService(payload);
+        showToast(`Added service "${payload.title.en}".`);
+      } else if (editingId) {
+        await updateService(editingId, payload);
+        showToast(`Updated service "${payload.title.en}".`);
+      }
+      setEditingId(null);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to save service.', 'error');
+    } finally {
+      setIsSaving(false);
     }
-    setEditingId(null);
   };
 
-  const handleDelete = (service: ServiceItem) => {
-    deleteService(service.id);
-    if (editingId === service.id) setEditingId(null);
-    showToast(`Deleted service "${service.title.en}".`);
+  const handleDelete = async (service: ServiceItem) => {
+    setBusyId(service.id);
+    try {
+      await deleteService(service.id);
+      if (editingId === service.id) setEditingId(null);
+      showToast(`Deleted service "${service.title.en}".`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to delete service.', 'error');
+    } finally {
+      setBusyId(null);
+    }
   };
 
   return (
@@ -211,12 +235,12 @@ export function ServicesModule() {
         }
       />
 
-      <SaveToast message={toast} />
+      <SaveToast message={toast?.message ?? null} tone={toast?.tone ?? 'success'} />
 
       {/* Editor Drawer / Card */}
       {editingId ? (
         <form
-          onSubmit={handleSubmit}
+          onSubmit={(e) => void handleSubmit(e)}
           className="mb-6 rounded-sm border-2 border-[#082840] bg-white p-5 shadow-sm sm:p-6"
         >
           <div className="mb-4 flex items-center justify-between border-b border-[#DCE2E8] pb-3">
@@ -373,6 +397,7 @@ export function ServicesModule() {
             <div className="flex justify-end gap-2.5">
               <button
                 type="button"
+                disabled={isSaving}
                 onClick={() => setEditingId(null)}
                 className="rounded-sm border border-[#DCE2E8] bg-white px-4 py-2 text-xs font-semibold text-[#485563] hover:text-[#082840]"
               >
@@ -380,9 +405,17 @@ export function ServicesModule() {
               </button>
               <button
                 type="submit"
-                className="rounded-sm bg-[#082840] px-5 py-2 text-xs font-semibold text-white hover:bg-[#061B2C]"
+                disabled={isSaving}
+                className="inline-flex items-center gap-2 rounded-sm bg-[#082840] px-5 py-2 text-xs font-semibold text-white hover:bg-[#061B2C] disabled:opacity-60"
               >
-                {editingId === 'new' ? 'Create Service' : 'Save Service Changes'}
+                {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+                <span>
+                  {isSaving
+                    ? 'Saving...'
+                    : editingId === 'new'
+                      ? 'Create Service'
+                      : 'Save Service Changes'}
+                </span>
               </button>
             </div>
           </div>
@@ -439,82 +472,90 @@ export function ServicesModule() {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#DCE2E8]">
-              {filteredServices.map((service) => (
-                <tr key={service.id} className="hover:bg-[#F4F5F6]/50">
-                  <td className="px-4 py-3 font-mono text-xs tabular-nums text-[#485563]">
-                    {String(service.order).padStart(2, '0')}
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <div className="h-10 w-14 shrink-0 overflow-hidden rounded-sm border border-[#DCE2E8] bg-[#F4F5F6]">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={service.image}
-                          alt={service.title.en}
-                          className="h-full w-full object-cover"
-                        />
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <p className="font-semibold text-[#082840]">{service.title.en}</p>
-                          {service.featured ? (
-                            <Star
-                              className="h-3.5 w-3.5 fill-[#C49A35] text-[#C49A35]"
-                              aria-label="Featured"
-                            />
-                          ) : null}
+              {filteredServices.map((service) => {
+                const isBusy = busyId === service.id;
+                return (
+                  <tr key={service.id} className="hover:bg-[#F4F5F6]/50">
+                    <td className="px-4 py-3 font-mono text-xs tabular-nums text-[#485563]">
+                      {String(service.order).padStart(2, '0')}
+                    </td>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3">
+                        <div className="h-10 w-14 shrink-0 overflow-hidden rounded-sm border border-[#DCE2E8] bg-[#F4F5F6]">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={service.image}
+                            alt={service.title.en}
+                            className="h-full w-full object-cover"
+                          />
                         </div>
-                        <p dir="rtl" className="text-xs text-[#485563]">
-                          {service.title.ar}
-                        </p>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <p className="font-semibold text-[#082840]">{service.title.en}</p>
+                            {service.featured ? (
+                              <Star
+                                className="h-3.5 w-3.5 fill-[#C49A35] text-[#C49A35]"
+                                aria-label="Featured"
+                              />
+                            ) : null}
+                          </div>
+                          <p dir="rtl" className="text-xs text-[#485563]">
+                            {service.title.ar}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3 text-xs text-[#485563]">
-                    <p>{service.category.en}</p>
-                    <p className="font-mono text-[11px] text-[#485563]/70">/{service.slug}</p>
-                  </td>
-                  <td className="px-4 py-3">
-                    <button
-                      type="button"
-                      onClick={() => handleToggleStatus(service)}
-                      title="Click to toggle published vs pending_approval"
-                      className="inline-flex items-center gap-1.5 transition-opacity hover:opacity-80"
-                    >
-                      {service.status === 'published' ? (
-                        <StatusBadge label="published" tone="green" />
-                      ) : (
-                        <StatusBadge label="pending_approval" tone="amber" />
-                      )}
-                      {service.status === 'published' ? (
-                        <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
-                      ) : (
-                        <Clock className="h-3.5 w-3.5 text-amber-700" />
-                      )}
-                    </button>
-                  </td>
-                  <td className="px-4 py-3 text-right">
-                    <div className="inline-flex items-center gap-1.5">
+                    </td>
+                    <td className="px-4 py-3 text-xs text-[#485563]">
+                      <p>{service.category.en}</p>
+                      <p className="font-mono text-[11px] text-[#485563]/70">/{service.slug}</p>
+                    </td>
+                    <td className="px-4 py-3">
                       <button
                         type="button"
-                        onClick={() => openEdit(service)}
-                        aria-label={`Edit ${service.title.en}`}
-                        className="rounded-sm border border-[#DCE2E8] bg-white p-1.5 text-[#082840] hover:border-[#082840]"
+                        disabled={isBusy}
+                        onClick={() => void handleToggleStatus(service)}
+                        title="Click to toggle published vs pending_approval"
+                        className="inline-flex items-center gap-1.5 transition-opacity hover:opacity-80 disabled:opacity-50"
                       >
-                        <Edit3 className="h-3.5 w-3.5" />
+                        {service.status === 'published' ? (
+                          <StatusBadge label="published" tone="green" />
+                        ) : (
+                          <StatusBadge label="pending_approval" tone="amber" />
+                        )}
+                        {isBusy ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin text-[#082840]" />
+                        ) : service.status === 'published' ? (
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
+                        ) : (
+                          <Clock className="h-3.5 w-3.5 text-amber-700" />
+                        )}
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(service)}
-                        aria-label={`Delete ${service.title.en}`}
-                        className="rounded-sm border border-[#DCE2E8] bg-white p-1.5 text-rose-700 hover:border-rose-300 hover:bg-rose-50"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
+                    </td>
+                    <td className="px-4 py-3 text-right">
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => openEdit(service)}
+                          aria-label={`Edit ${service.title.en}`}
+                          className="rounded-sm border border-[#DCE2E8] bg-white p-1.5 text-[#082840] hover:border-[#082840]"
+                        >
+                          <Edit3 className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={isBusy}
+                          onClick={() => void handleDelete(service)}
+                          aria-label={`Delete ${service.title.en}`}
+                          className="rounded-sm border border-[#DCE2E8] bg-white p-1.5 text-rose-700 hover:border-rose-300 hover:bg-rose-50 disabled:opacity-50"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
               {filteredServices.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-4 py-8 text-center text-xs text-[#485563]">

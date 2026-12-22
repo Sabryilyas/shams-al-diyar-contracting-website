@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { RotateCcw, Save } from 'lucide-react';
+import { Loader2, RotateCcw, Save } from 'lucide-react';
 import {
   BilingualInputPair,
   ModuleHeader,
@@ -14,10 +14,12 @@ import type { SiteSettings } from '@/types';
 
 function ContactForm({
   siteSettings,
+  isSaving,
   onSave,
 }: {
   siteSettings: SiteSettings;
-  onSave: (updates: Partial<SiteSettings>) => void;
+  isSaving: boolean;
+  onSave: (updates: Partial<SiteSettings>) => Promise<void>;
 }) {
   const [phone, setPhone] = useState(siteSettings.phone);
   const [whatsappUrl, setWhatsappUrl] = useState(siteSettings.whatsappUrl);
@@ -32,13 +34,13 @@ function ContactForm({
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
     const hasHours = Boolean(hoursEn.trim() || hoursAr.trim());
-    onSave({
+    void onSave({
       phone: phone.trim(),
       whatsappUrl: whatsappUrl.trim(),
       email: email.trim(),
       address: { en: addressEn.trim(), ar: addressAr.trim() },
       cityCountry: { en: cityEn.trim(), ar: cityAr.trim() },
-      workingHours: hasHours ? { en: hoursEn.trim(), ar: hoursAr.trim() } : undefined,
+      workingHours: hasHours ? { en: hoursEn.trim(), ar: hoursAr.trim() } : { en: '', ar: '' },
     });
   };
 
@@ -138,10 +140,15 @@ function ContactForm({
       <div className="flex justify-end">
         <button
           type="submit"
-          className="inline-flex items-center gap-2 rounded-sm bg-[#082840] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#061B2C]"
+          disabled={isSaving}
+          className="inline-flex items-center gap-2 rounded-sm bg-[#082840] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#061B2C] disabled:opacity-60"
         >
-          <Save className="h-4 w-4 text-[#C49A35]" />
-          <span>Save Contact Settings</span>
+          {isSaving ? (
+            <Loader2 className="h-4 w-4 animate-spin text-[#C49A35]" />
+          ) : (
+            <Save className="h-4 w-4 text-[#C49A35]" />
+          )}
+          <span>{isSaving ? 'Saving...' : 'Save Contact Settings'}</span>
         </button>
       </div>
     </form>
@@ -150,27 +157,48 @@ function ContactForm({
 
 export function ContactModule() {
   const { state, isHydrated, updateSiteSettings } = useDemoStore();
-  const [toast, setToast] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [toast, setToast] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
 
-  const formKey = `${isHydrated ? 'hydrated' : 'init'}-${state.lastUpdatedAt}`;
-
-  const handleSave = (updates: Partial<SiteSettings>) => {
-    updateSiteSettings(updates);
-    setToast('Contact details & working hours saved to DemoStore.');
+  const showToast = (message: string, tone: 'success' | 'error' = 'success') => {
+    setToast({ message, tone });
     setTimeout(() => setToast(null), 4000);
   };
 
-  const handleRestoreOfficial = () => {
-    updateSiteSettings({
-      phone: DEFAULT_SITE_SETTINGS.phone,
-      whatsappUrl: DEFAULT_SITE_SETTINGS.whatsappUrl,
-      email: DEFAULT_SITE_SETTINGS.email,
-      address: DEFAULT_SITE_SETTINGS.address,
-      cityCountry: DEFAULT_SITE_SETTINGS.cityCountry,
-      workingHours: undefined,
-    });
-    setToast('Restored official Doha office contact details.');
-    setTimeout(() => setToast(null), 4000);
+  const formKey = `${isHydrated ? 'hydrated' : 'init'}-${state.lastUpdatedAt}`;
+  const hasWorkingHours = Boolean(
+    state.siteSettings.workingHours?.en?.trim() || state.siteSettings.workingHours?.ar?.trim()
+  );
+
+  const handleSave = async (updates: Partial<SiteSettings>) => {
+    setIsSaving(true);
+    try {
+      await updateSiteSettings(updates);
+      showToast('Contact details & working hours saved to PostgreSQL.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to save contact settings.', 'error');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleRestoreOfficial = async () => {
+    setIsSaving(true);
+    try {
+      await updateSiteSettings({
+        phone: DEFAULT_SITE_SETTINGS.phone,
+        whatsappUrl: DEFAULT_SITE_SETTINGS.whatsappUrl,
+        email: DEFAULT_SITE_SETTINGS.email,
+        address: DEFAULT_SITE_SETTINGS.address,
+        cityCountry: DEFAULT_SITE_SETTINGS.cityCountry,
+        workingHours: { en: '', ar: '' },
+      });
+      showToast('Restored official Doha office contact details.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to restore defaults.', 'error');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -179,7 +207,7 @@ export function ContactModule() {
         title="Contact Management"
         description="Manage phone, WhatsApp, email, Doha office address, and working hours (leave working hours blank to display 'To be confirmed by management')."
         badge={
-          state.siteSettings.workingHours ? (
+          hasWorkingHours ? (
             <StatusBadge label="Working Hours Configured" tone="green" />
           ) : (
             <StatusBadge label="Working Hours: Pending Confirmation" tone="amber" />
@@ -188,8 +216,9 @@ export function ContactModule() {
         actions={
           <button
             type="button"
-            onClick={handleRestoreOfficial}
-            className="inline-flex items-center gap-1.5 rounded-sm border border-[#DCE2E8] bg-white px-3 py-2 text-xs font-semibold text-[#082840] hover:border-[#082840]"
+            disabled={isSaving}
+            onClick={() => void handleRestoreOfficial()}
+            className="inline-flex items-center gap-1.5 rounded-sm border border-[#DCE2E8] bg-white px-3 py-2 text-xs font-semibold text-[#082840] hover:border-[#082840] disabled:opacity-60"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Restore Official Defaults</span>
@@ -197,9 +226,14 @@ export function ContactModule() {
         }
       />
 
-      <SaveToast message={toast} />
+      <SaveToast message={toast?.message ?? null} tone={toast?.tone ?? 'success'} />
 
-      <ContactForm key={formKey} siteSettings={state.siteSettings} onSave={handleSave} />
+      <ContactForm
+        key={formKey}
+        siteSettings={state.siteSettings}
+        isSaving={isSaving}
+        onSave={handleSave}
+      />
     </div>
   );
 }

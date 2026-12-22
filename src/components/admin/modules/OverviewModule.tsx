@@ -10,13 +10,14 @@ import {
   FileSpreadsheet,
   FolderKanban,
   Inbox,
+  Loader2,
   Lock,
-  Mail,
   Megaphone,
   MessageSquareQuote,
-  RotateCcw,
+  RefreshCw,
   Server,
-  ShieldAlert,
+  Shield,
+  ShieldCheck,
   UserCheck,
   Wrench,
 } from 'lucide-react';
@@ -24,16 +25,21 @@ import type { AdminModuleId } from '@/components/admin/admin-types';
 import { formatAdminDate } from '@/components/admin/admin-types';
 import { ModuleHeader, SaveToast, StatusBadge } from '@/components/admin/AdminFormControls';
 import { useDemoStore } from '@/lib/demo-store';
-import { BACKEND_API_ROUTES } from '@/lib/integration-contracts';
 
 export function OverviewModule({
   onNavigate,
 }: {
   onNavigate: (moduleId: AdminModuleId) => void;
 }) {
-  const { state, publishedServices, pendingServices, resetDemoData } = useDemoStore();
-  const [confirmingReset, setConfirmingReset] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const {
+    state,
+    staff,
+    publishedServices,
+    pendingServices,
+    isLoadingAdmin,
+    loadAdminOverview,
+  } = useDemoStore();
+  const [toast, setToast] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
 
   const openVacanciesCount = state.vacancies.filter((v) => v.isOpen).length;
   const newQuotationsCount = state.quotationRequests.filter((q) => q.status === 'new').length;
@@ -82,7 +88,7 @@ export function OverviewModule({
     {
       label: 'Job Applications',
       value: state.jobApplications.length,
-      sublabel: `${submittedAppsCount} newly submitted (CV binaries redacted)`,
+      sublabel: `${submittedAppsCount} newly submitted`,
       moduleId: 'applications',
       icon: UserCheck,
     },
@@ -109,45 +115,48 @@ export function OverviewModule({
     },
   ];
 
-  const handleReset = () => {
-    resetDemoData();
-    setConfirmingReset(false);
-    setToastMessage('DemoStore restored to clean official seed defaults.');
-    setTimeout(() => setToastMessage(null), 4000);
+  const handleRefresh = async () => {
+    try {
+      await loadAdminOverview();
+      setToast({ message: 'Synchronized latest records from PostgreSQL.', tone: 'success' });
+      setTimeout(() => setToast(null), 3500);
+    } catch (err) {
+      setToast({
+        message: err instanceof Error ? err.message : 'Failed to refresh PostgreSQL overview.',
+        tone: 'error',
+      });
+      setTimeout(() => setToast(null), 4500);
+    }
   };
 
-  const integrationPillars = [
+  const infrastructurePillars = [
     {
-      title: 'Authentication Provider',
-      contract: 'AuthProviderContract',
-      endpoint: BACKEND_API_ROUTES.auth.signIn,
+      title: 'Supabase Google OAuth & RBAC',
+      detail: 'Server-verified Google sign-in with HMAC HTTP-only session cookies and staff role enforcement.',
+      endpoint: '/api/auth/session',
       icon: Lock,
-      status: 'Contract Ready',
-      detail: 'No live login wall in Demo Mode; ready for NextAuth / Clerk RBAC sessions.',
+      status: 'Active',
     },
     {
-      title: 'Database Repository',
-      contract: 'DatabaseRepositoryContract',
-      endpoint: BACKEND_API_ROUTES.cms.services,
+      title: 'PostgreSQL CMS & Submissions',
+      detail: 'All services, projects, vacancies, banners, settings, SEO, and client submissions persist in PostgreSQL.',
+      endpoint: '/api/admin/overview',
       icon: Database,
-      status: 'Contract Ready',
-      detail: 'Typed CRUD contracts for Services, Projects, Vacancies, Site & SEO settings.',
+      status: 'Connected',
     },
     {
-      title: 'Object File Storage (CVs & Drawings)',
-      contract: 'FileStorageContract',
-      endpoint: BACKEND_API_ROUTES.storage.uploadCv,
+      title: 'PostgreSQL Attachment Storage',
+      detail: 'CV uploads and quotation drawings are stored in bytea attachments and streamed via authenticated download links.',
+      endpoint: '/api/admin/attachments/[id]',
       icon: Server,
-      status: 'Contract Ready',
-      detail: 'Demo mode strips CV binaries & stores metadata only; ready for S3/R2 signed URLs.',
+      status: 'Active',
     },
     {
-      title: 'Transactional Email Alerts',
-      contract: 'EmailNotificationContract',
-      endpoint: BACKEND_API_ROUTES.submissions.quotations,
-      icon: Mail,
-      status: 'Contract Ready',
-      detail: 'No emails sent in demo; ready for SMTP / Resend templates on quote & career forms.',
+      title: 'Authorized Staff Directory',
+      detail: `${staff.length} staff member${staff.length === 1 ? '' : 's'} registered with role-based permissions.`,
+      endpoint: '/api/admin/staff',
+      icon: Shield,
+      status: 'Protected',
     },
   ];
 
@@ -155,44 +164,29 @@ export function OverviewModule({
     <div>
       <ModuleHeader
         title="Executive Overview"
-        description="Real-time metrics computed directly from your browser's local DemoStore state. Edits made here reflect immediately across the public bilingual website."
-        badge={<StatusBadge label={`Last updated: ${formatAdminDate(state.lastUpdatedAt)}`} tone="slate" />}
+        description="Live operational metrics from PostgreSQL. Changes published here synchronize immediately with the bilingual public website."
+        badge={<StatusBadge label={`Last synced: ${formatAdminDate(state.lastUpdatedAt)}`} tone="slate" />}
         actions={
-          !confirmingReset ? (
-            <button
-              type="button"
-              onClick={() => setConfirmingReset(true)}
-              className="inline-flex items-center gap-2 rounded-sm border border-rose-300 bg-white px-3.5 py-2 text-xs font-semibold text-rose-700 transition-colors hover:bg-rose-50"
-            >
-              <RotateCcw className="h-3.5 w-3.5" />
-              <span>Reset Demo Data</span>
-            </button>
-          ) : (
-            <div className="flex items-center gap-2 rounded-sm border border-rose-300 bg-rose-50 px-3 py-1.5">
-              <span className="text-xs font-semibold text-rose-900">Restore defaults?</span>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="rounded-sm bg-rose-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-rose-800"
-              >
-                Confirm Reset
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmingReset(false)}
-                className="rounded-sm border border-[#DCE2E8] bg-white px-2.5 py-1 text-xs font-medium text-[#485563] hover:text-[#082840]"
-              >
-                Cancel
-              </button>
-            </div>
-          )
+          <button
+            type="button"
+            onClick={() => void handleRefresh()}
+            disabled={isLoadingAdmin}
+            className="inline-flex items-center gap-2 rounded-sm border border-[#082840] bg-white px-3.5 py-2 text-xs font-semibold text-[#082840] transition-colors hover:bg-[#082840] hover:text-white disabled:opacity-60"
+          >
+            {isLoadingAdmin ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : (
+              <RefreshCw className="h-3.5 w-3.5" />
+            )}
+            <span>{isLoadingAdmin ? 'Syncing...' : 'Refresh Live Data'}</span>
+          </button>
         }
       />
 
-      <SaveToast message={toastMessage} />
+      <SaveToast message={toast?.message ?? null} tone={toast?.tone ?? 'success'} />
 
-      {/* KPI Grid — 100% Live DemoStore Counts */}
-      <section aria-label="Live DemoStore KPIs" className="mb-8">
+      {/* KPI Grid — Live PostgreSQL Counts */}
+      <section aria-label="Live PostgreSQL KPIs" className="mb-8">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {kpiCards.map((card) => {
             const Icon = card.icon;
@@ -226,12 +220,12 @@ export function OverviewModule({
         </div>
       </section>
 
-      {/* Quick Actions & Verification Links */}
+      {/* Quick Actions & Governance */}
       <section className="mb-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="rounded-sm border border-[#DCE2E8] bg-white p-5 lg:col-span-2">
           <h2 className="text-base font-bold text-[#082840]">Quick Management Actions</h2>
           <p className="mt-1 text-xs text-[#485563]">
-            Jump directly to common editorial workflows or test public form synchronization.
+            Jump directly to editorial workflows or open public intake pages.
           </p>
           <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             <button
@@ -239,7 +233,7 @@ export function OverviewModule({
               onClick={() => onNavigate('website-content')}
               className="flex items-center justify-between rounded-sm border border-[#DCE2E8] bg-[#F4F5F6] px-3.5 py-2.5 text-left text-xs font-semibold text-[#082840] hover:border-[#082840]"
             >
-              <span>Edit Homepage & About Copy (EN/AR)</span>
+              <span>Edit Homepage &amp; About Copy (EN/AR)</span>
               <ArrowRight className="h-3.5 w-3.5 text-[#C49A35]" />
             </button>
             <button
@@ -255,92 +249,91 @@ export function OverviewModule({
               onClick={() => onNavigate('projects')}
               className="flex items-center justify-between rounded-sm border border-[#DCE2E8] bg-[#F4F5F6] px-3.5 py-2.5 text-left text-xs font-semibold text-[#082840] hover:border-[#082840]"
             >
-              <span>Add First Portfolio Project</span>
+              <span>Manage Portfolio Projects</span>
               <ArrowRight className="h-3.5 w-3.5 text-[#C49A35]" />
             </button>
             <button
               type="button"
-              onClick={() => onNavigate('vacancies')}
+              onClick={() => onNavigate('staff')}
               className="flex items-center justify-between rounded-sm border border-[#DCE2E8] bg-[#F4F5F6] px-3.5 py-2.5 text-left text-xs font-semibold text-[#082840] hover:border-[#082840]"
             >
-              <span>Publish a Job Vacancy</span>
+              <span>Manage Authorized Staff &amp; Roles</span>
               <ArrowRight className="h-3.5 w-3.5 text-[#C49A35]" />
             </button>
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[#DCE2E8] pt-4 text-xs">
-            <span className="font-semibold text-[#082840]">Test Live Sync:</span>
+            <span className="font-semibold text-[#082840]">Open Public Pages:</span>
             <Link
               href={`/${state.locale}/request-quote`}
               className="rounded-sm bg-[#082840] px-2.5 py-1 font-medium text-white hover:bg-[#061B2C]"
             >
-              Submit Demo Quote
+              Request a Quote
             </Link>
             <Link
               href={`/${state.locale}/careers`}
               className="rounded-sm border border-[#DCE2E8] bg-white px-2.5 py-1 font-medium text-[#082840] hover:border-[#082840]"
             >
-              Submit Demo Application
+              Careers Page
             </Link>
             <Link
               href={`/${state.locale}/contact`}
               className="rounded-sm border border-[#DCE2E8] bg-white px-2.5 py-1 font-medium text-[#082840] hover:border-[#082840]"
             >
-              Submit Demo Enquiry
+              Contact Page
             </Link>
           </div>
         </div>
 
-        {/* Security & Privacy Notice */}
+        {/* Production Security & Editorial Policy */}
         <div className="rounded-sm border border-[#C49A35]/40 bg-[#082840] p-5 text-white">
           <div className="flex items-center gap-2 text-[#C49A35]">
-            <ShieldAlert className="h-5 w-5" />
+            <ShieldCheck className="h-5 w-5" />
             <h2 className="text-sm font-bold uppercase tracking-wider text-white">
-              Demo Privacy Safeguards
+              Security &amp; Editorial Policy
             </h2>
           </div>
           <ul className="mt-3 space-y-2.5 text-xs leading-relaxed text-white/85">
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C49A35]" />
               <span>
-                Raw CV files are validated in-memory only and never persisted to disk or localStorage.
+                Google OAuth &amp; staff RBAC protect all administrative API routes and binary CV downloads.
               </span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C49A35]" />
               <span>
-                Applicant emails and phone numbers are masked automatically before saving locally.
+                Candidate CVs and quotation attachments are persisted securely in PostgreSQL.
               </span>
             </li>
             <li className="flex items-start gap-2">
               <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#C49A35]" />
               <span>
-                No fabricated projects, vacancies, testimonials, CR numbers, or ISO badges are seeded.
+                Strict factual accuracy: no fabricated projects, vacancies, testimonials, CR numbers, or ISO badges.
               </span>
             </li>
           </ul>
         </div>
       </section>
 
-      {/* Backend Integration Readiness Summary */}
+      {/* Live Production Infrastructure Summary */}
       <section className="rounded-sm border border-[#DCE2E8] bg-white p-5 sm:p-6">
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-base font-bold text-[#082840]">Backend Integration Readiness</h2>
+            <h2 className="text-base font-bold text-[#082840]">Production System Status</h2>
             <p className="text-xs text-[#485563]">
-              Defined in <code className="rounded bg-[#F4F5F6] px-1.5 py-0.5">src/lib/integration-contracts.ts</code> for seamless server handover when{' '}
-              <code className="rounded bg-[#F4F5F6] px-1.5 py-0.5">DEMO_MODE</code> is disabled.
+              Live PostgreSQL persistence and Supabase Google authentication endpoints.
             </p>
           </div>
-          <StatusBadge label="DEMO_MODE = true" tone="gold" />
+          <StatusBadge label="PostgreSQL + Supabase Live" tone="green" />
         </div>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          {integrationPillars.map((pillar) => {
+          {infrastructurePillars.map((pillar) => {
             const Icon = pillar.icon;
             return (
               <div
-                key={pillar.contract}
+                key={pillar.title}
                 className="rounded-sm border border-[#DCE2E8] bg-[#F4F5F6]/60 p-4"
               >
                 <div className="flex items-start justify-between gap-2">
@@ -350,15 +343,12 @@ export function OverviewModule({
                     </div>
                     <div>
                       <h3 className="text-sm font-semibold text-[#082840]">{pillar.title}</h3>
-                      <p className="font-mono text-[11px] text-[#485563]">{pillar.contract}</p>
+                      <p className="font-mono text-[11px] text-[#485563]">{pillar.endpoint}</p>
                     </div>
                   </div>
-                  <StatusBadge label={pillar.status} tone="navy" />
+                  <StatusBadge label={pillar.status} tone="green" />
                 </div>
                 <p className="mt-2.5 text-xs leading-relaxed text-[#485563]">{pillar.detail}</p>
-                <p className="mt-2 font-mono text-[11px] text-[#082840]">
-                  Target Route: {pillar.endpoint}
-                </p>
               </div>
             );
           })}

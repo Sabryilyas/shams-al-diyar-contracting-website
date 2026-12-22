@@ -1,10 +1,14 @@
 import type { MetadataRoute } from 'next';
 import { SUPPORTED_LOCALES } from '@/i18n/use-dictionary';
-import { getSiteBaseUrl, SEED_SERVICES } from '@/lib/constants';
+import { getSiteBaseUrl } from '@/lib/constants';
+import { getPublicBootstrapDataSafe } from '@/lib/server/db';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = 'force-dynamic';
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getSiteBaseUrl();
-  const lastModified = new Date('2026-02-15T09:00:00.000Z');
+  const data = await getPublicBootstrapDataSafe();
+  const lastModified = new Date();
 
   const staticSubPaths = [
     '',
@@ -28,16 +32,27 @@ export default function sitemap(): MetadataRoute.Sitemap {
         url: `${baseUrl}/${locale}${subPath}`,
         lastModified,
         changeFrequency: subPath === '' ? 'weekly' : 'monthly',
-        priority: subPath === '' ? 1.0 : subPath === '/services' || subPath === '/request-quote' ? 0.9 : 0.7,
+        priority:
+          subPath === '' ? 1.0 : subPath === '/services' || subPath === '/request-quote' ? 0.9 : 0.7,
       });
     }
 
-    for (const service of SEED_SERVICES) {
+    for (const service of data.services) {
+      const updated = service.updatedAt ? new Date(service.updatedAt) : lastModified;
       entries.push({
         url: `${baseUrl}/${locale}/services/${service.slug}`,
-        lastModified: new Date(service.updatedAt),
+        lastModified: Number.isNaN(updated.getTime()) ? lastModified : updated,
         changeFrequency: 'monthly',
         priority: service.status === 'published' ? 0.85 : 0.5,
+      });
+    }
+
+    for (const project of data.projects) {
+      entries.push({
+        url: `${baseUrl}/${locale}/projects/${project.slug}`,
+        lastModified,
+        changeFrequency: 'monthly',
+        priority: project.featured ? 0.85 : 0.75,
       });
     }
   }

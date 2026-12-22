@@ -7,15 +7,22 @@ import { Footer } from '@/components/layout/Footer';
 import { Header } from '@/components/layout/Header';
 import { getLocalizedText } from '@/i18n/use-dictionary';
 import { useDemoStore } from '@/lib/demo-store';
-import type { Locale } from '@/types';
+import type { Locale, PublicBootstrapData } from '@/types';
 
 export interface SiteShellProps {
   locale: Locale;
+  initialPublicData?: PublicBootstrapData;
   children: React.ReactNode;
 }
 
-export function SiteShell({ locale, children }: SiteShellProps) {
-  const { state, isHydrated, setLocale } = useDemoStore();
+export function SiteShell({ locale, initialPublicData, children }: SiteShellProps) {
+  const { state, isHydrated, setLocale, hydratePublicData } = useDemoStore();
+
+  useEffect(() => {
+    if (initialPublicData) {
+      hydratePublicData(initialPublicData);
+    }
+  }, [initialPublicData, hydratePublicData]);
 
   useEffect(() => {
     if (state.locale !== locale) {

@@ -3,9 +3,10 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  AlertTriangle,
+  AlertCircle,
   Briefcase,
   Building2,
+  Database,
   ExternalLink,
   FileSpreadsheet,
   FolderKanban,
@@ -13,12 +14,15 @@ import {
   HardHat,
   Inbox,
   LayoutDashboard,
+  Loader2,
+  LogOut,
   Megaphone,
   Menu,
   MessageSquareQuote,
   Phone,
   Search,
   Share2,
+  Shield,
   UserCheck,
   Wrench,
   X,
@@ -30,6 +34,7 @@ import {
 } from '@/components/admin/admin-types';
 import { BRAND_ASSETS, COMPANY_FACTS } from '@/lib/constants';
 import { useDemoStore } from '@/lib/demo-store';
+import type { AdminSessionPayload } from '@/lib/server/supabase-auth';
 
 const MODULE_ICONS: Record<AdminModuleId, React.ComponentType<{ className?: string }>> = {
   overview: LayoutDashboard,
@@ -46,19 +51,37 @@ const MODULE_ICONS: Record<AdminModuleId, React.ComponentType<{ className?: stri
   social: Share2,
   seo: Search,
   banners: Megaphone,
+  staff: Shield,
 };
+
+function getInitials(nameOrEmail: string): string {
+  const clean = nameOrEmail.trim();
+  if (!clean) return 'AD';
+  const parts = clean.split(/\s+/);
+  if (parts.length >= 2) {
+    return `${parts[0][0] ?? ''}${parts[1][0] ?? ''}`.toUpperCase();
+  }
+  return clean.slice(0, 2).toUpperCase();
+}
 
 export function AdminShell({
   activeModule,
   onSelectModule,
+  initialAdmin = null,
+  hydrationError = null,
   children,
 }: {
   activeModule: AdminModuleId;
   onSelectModule: (id: AdminModuleId) => void;
+  initialAdmin?: AdminSessionPayload | null;
+  hydrationError?: string | null;
   children: React.ReactNode;
 }) {
-  const { state, setLocale, isHydrated } = useDemoStore();
+  const { state, staff, adminUser, setLocale, isLoadingAdmin, signOut } = useDemoStore();
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+
+  const currentUser = adminUser ?? initialAdmin;
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -88,6 +111,8 @@ export function AdminShell({
         return state.testimonials.length;
       case 'banners':
         return state.banners.length;
+      case 'staff':
+        return staff.length;
       default:
         return null;
     }
@@ -96,6 +121,17 @@ export function AdminShell({
   const handleNavClick = (id: AdminModuleId) => {
     onSelectModule(id);
     setMobileDrawerOpen(false);
+  };
+
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    try {
+      await signOut();
+    } catch {
+      // Proceed to login redirect even if session clear returned an error
+    } finally {
+      window.location.replace('/admin-preview/login');
+    }
   };
 
   const sidebarContent = (
@@ -115,7 +151,7 @@ export function AdminShell({
             Shams Al Diyar
           </p>
           <p className="truncate text-[11px] font-medium text-[#C49A35]">
-            Admin Console (Demo)
+            Control Center
           </p>
         </div>
       </div>
@@ -184,7 +220,7 @@ export function AdminShell({
           <span>{COMPANY_FACTS.sloganEn}</span>
         </div>
         <p className="mt-1 leading-relaxed text-white/60">
-          {COMPANY_FACTS.cityCountryEn} • Local DemoStore
+          {COMPANY_FACTS.cityCountryEn} • Admin Console
         </p>
       </div>
     </div>
@@ -192,37 +228,10 @@ export function AdminShell({
 
   return (
     <div dir="ltr" className="min-h-screen bg-[#F4F5F6] text-[#485563]">
-      {/* Persistent Prominent Demo Mode Banner */}
-      <div
-        role="region"
-        aria-label="Demonstration mode notice"
-        className="sticky top-0 z-40 border-b-2 border-[#C49A35] bg-[#061B2C] px-4 py-2.5 text-white shadow-sm"
-      >
-        <div className="mx-auto flex max-w-[1600px] flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-2.5 sm:items-center">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#C49A35] sm:mt-0" />
-            <p className="text-xs leading-snug sm:text-[13px]">
-              <strong className="font-bold tracking-wide text-[#C49A35]">
-                DEMO MODE — DATA IS STORED LOCALLY IN THIS BROWSER.
-              </strong>{' '}
-              <span className="text-white/90">
-                Frontend administration demonstration only: no production authentication, no remote
-                database, and no raw CV binaries or sensitive PII are stored on any server.
-              </span>
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-2 pl-6 sm:pl-0">
-            <span className="rounded-sm border border-white/20 bg-white/10 px-2 py-0.5 text-[11px] font-medium text-white/90">
-              {isHydrated ? 'Browser Storage Active' : 'Hydrating...'}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className="mx-auto flex min-h-[calc(100vh-52px)] max-w-[1600px]">
+      <div className="mx-auto flex min-h-screen max-w-[1600px]">
         {/* Desktop Sidebar */}
         <aside className="hidden w-72 shrink-0 border-r border-[#DCE2E8] lg:block">
-          <div className="sticky top-[44px] h-[calc(100vh-44px)]">{sidebarContent}</div>
+          <div className="sticky top-0 h-screen">{sidebarContent}</div>
         </aside>
 
         {/* Mobile Drawer Overlay */}
@@ -253,10 +262,10 @@ export function AdminShell({
 
         {/* Main Workspace */}
         <div className="flex min-w-0 flex-1 flex-col">
-          {/* Sub-header Utility Bar */}
-          <header className="border-b border-[#DCE2E8] bg-white px-4 py-3 sm:px-6">
+          {/* Top Production Header Bar */}
+          <header className="sticky top-0 z-30 border-b border-[#DCE2E8] bg-white px-4 py-3 shadow-xs sm:px-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => setMobileDrawerOpen(true)}
@@ -269,11 +278,30 @@ export function AdminShell({
                 <div className="text-xs text-[#485563]">
                   <span className="font-semibold text-[#082840]">Shams Al Diyar Contracting</span>
                   <span className="mx-1.5 text-[#DCE2E8]">/</span>
-                  <span>Admin Preview</span>
+                  <span className="font-medium text-[#082840]">Admin Console</span>
                 </div>
+
+                {/* Live PostgreSQL Badge */}
+                {hydrationError ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-sm border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-800">
+                    <AlertCircle className="h-3.5 w-3.5" />
+                    <span>Database Attention Needed</span>
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 rounded-sm border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-800">
+                    {isLoadingAdmin ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <span className="h-2 w-2 rounded-full bg-emerald-600" />
+                    )}
+                    <Database className="h-3 w-3" />
+                    <span>{isLoadingAdmin ? 'Syncing PostgreSQL...' : 'PostgreSQL Connected'}</span>
+                  </span>
+                )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2.5">
+                {/* Preview Locale Switcher */}
                 <div
                   role="group"
                   aria-label="Site preview locale"
@@ -310,13 +338,71 @@ export function AdminShell({
                   <span>View Public Site ({state.locale.toUpperCase()})</span>
                   <ExternalLink className="h-3.5 w-3.5" />
                 </Link>
+
+                {/* Logged-in Admin Profile + Sign Out */}
+                {currentUser ? (
+                  <div className="flex items-center gap-2 rounded-sm border border-[#DCE2E8] bg-[#F4F5F6] px-2.5 py-1">
+                    {currentUser.avatarUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={currentUser.avatarUrl}
+                        alt={currentUser.name}
+                        referrerPolicy="no-referrer"
+                        className="h-6 w-6 rounded-full border border-[#C49A35]/50 object-cover"
+                      />
+                    ) : (
+                      <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#082840] text-[10px] font-bold text-[#C49A35]">
+                        {getInitials(currentUser.name || currentUser.email)}
+                      </span>
+                    )}
+                    <div className="hidden min-w-0 leading-tight sm:block">
+                      <p className="max-w-[160px] truncate text-[11px] font-semibold text-[#082840]">
+                        {currentUser.name}
+                      </p>
+                      <p className="max-w-[160px] truncate text-[10px] text-[#485563]">
+                        {currentUser.email}
+                      </p>
+                    </div>
+                    <span className="rounded-sm bg-[#C49A35]/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#7A5C12]">
+                      {currentUser.role}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleSignOut}
+                      disabled={signingOut}
+                      title="Sign out of Admin Console"
+                      className="ml-1 inline-flex items-center gap-1 rounded-sm border border-[#DCE2E8] bg-white px-2 py-1 text-[11px] font-semibold text-[#082840] transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-800 disabled:opacity-60"
+                    >
+                      {signingOut ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <LogOut className="h-3.5 w-3.5" />
+                      )}
+                      <span className="hidden md:inline">Sign Out</span>
+                    </button>
+                  </div>
+                ) : null}
               </div>
             </div>
           </header>
 
           {/* Module Content */}
           <main className="flex-1 p-4 sm:p-6 lg:p-8">
-            <div className="mx-auto max-w-6xl">{children}</div>
+            <div className="mx-auto max-w-6xl">
+              {hydrationError ? (
+                <div
+                  role="alert"
+                  className="mb-5 flex items-start gap-2.5 rounded-sm border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-900"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-700" />
+                  <div>
+                    <p className="font-bold">Live Database Hydration Warning</p>
+                    <p className="mt-0.5">{hydrationError}</p>
+                  </div>
+                </div>
+              ) : null}
+              {children}
+            </div>
           </main>
         </div>
       </div>

@@ -23,7 +23,7 @@
 Visitors can explore construction services, request quotations, send enquiries and apply for jobs in English or Arabic. Staff use a protected dashboard to publish bilingual content, review submissions and download private documents.
 
 > [!IMPORTANT]
-> **Use [`laravel/`](laravel/) for development and deployment.** The repository root contains the [original Next.js demo](#original-nextjs-demo), which stores data in the browser.
+> The repository root runs the **Next.js 16 + PostgreSQL + Supabase Google OAuth** production web application (`DEMO_MODE = false`), with a standalone [`laravel/`](laravel/) edition also included.
 
 ## Technology
 
@@ -128,17 +128,15 @@ The suite uses a temporary SQLite database and in-memory mail. It checks both la
 
 ---
 
-## Original Next.js demo
+## Next.js Production Application (Repository Root)
 
-<details>
-<summary>Legacy setup, routes and browser-only demo behavior</summary>
-
-The following instructions apply only to the original Next.js demo in the repository root. Its browser-local data is separate from the Laravel database.
+The root Next.js App Router application runs with **`DEMO_MODE = false`**, live **PostgreSQL** CMS & submission persistence (`src/lib/server/db.ts`), **Supabase Google OAuth** admin authentication (`src/lib/server/supabase-auth.ts`), chunked binary file uploads (`src/lib/upload-client.ts` → `POST /api/public/uploads`), and dynamic SSR hydration.
 
 ### Tech Stack
 
 - **Framework:** Next.js `16.5.3` (App Router)
 - **UI & Language:** React `19.3.1`, TypeScript `6.0.3`
+- **Database & Auth:** PostgreSQL (`pg`), Supabase Auth (`@supabase/supabase-js` Google OAuth + HMAC-SHA256 HTTP-only sessions)
 - **Styling:** Tailwind CSS `4.3.5` (`@tailwindcss/postcss`)
 - **Forms & Validation:** `react-hook-form` `7.94.0`, `zod` `4.6.7`, `@hookform/resolvers` `7.0.24`
 - **Motion & Icons:** `framer-motion` `15.0.3`, `lucide-react` `1.94.0`
@@ -153,70 +151,54 @@ shams-al-diyar-contracting-website/
 ├── docs/
 │   ├── ASSET_CREDITS.md             # Verification log & license credits for all 26 local images
 │   ├── CONTENT_APPROVAL.md          # Management sign-off register prior to production launch
-│   └── INTEGRATION_CHECKLIST.md     # Production backend wiring guide for integration contracts
+│   └── INTEGRATION_CHECKLIST.md     # Production PostgreSQL, Supabase Auth & API checklist
 ├── public/
-│   └── images/
-│       ├── brand/                   # Authentic client-supplied logo & business card
-│       ├── hero/                    # Doha skyline & site engineering hero photography
-│       ├── about/                   # Architectural corporate imagery
-│       ├── quality/                 # Quality inspection & blueprint photography
-│       ├── services/                # Photography for the 12 core Company Profile services
-│       └── industries/              # Photography for the 8 target service sectors
+│   └── images/                      # Brand logo, WhatsApp logo, hero, services & industry assets
+├── supabase/
+│   └── schema.sql                   # Idempotent PostgreSQL schema for CMS, submissions, staff & attachments
 ├── src/
 │   ├── app/
-│   │   ├── [lang]/                  # Locale-prefixed routes ('en' | 'ar', RTL applied for 'ar')
-│   │   │   ├── about/page.tsx
-│   │   │   ├── careers/page.tsx
-│   │   │   ├── contact/page.tsx
-│   │   │   ├── industries/page.tsx
-│   │   │   ├── legal/
-│   │   │   │   ├── privacy/page.tsx
-│   │   │   │   └── terms/page.tsx
-│   │   │   ├── projects/
-│   │   │   │   ├── [slug]/page.tsx
-│   │   │   │   └── page.tsx
-│   │   │   ├── quality-safety/page.tsx
-│   │   │   ├── quotation/page.tsx   # Redirects to /[lang]/request-quote (noindex)
-│   │   │   ├── request-quote/page.tsx
-│   │   │   ├── services/
-│   │   │   │   ├── [slug]/page.tsx
-│   │   │   │   └── page.tsx
-│   │   │   ├── layout.tsx
-│   │   │   └── page.tsx
-│   │   ├── admin-preview/page.tsx   # 14-module Frontend Admin Demo Console (noindex)
+│   │   ├── [lang]/                  # Locale-prefixed SSR routes ('en' | 'ar', force-dynamic DB hydration)
+│   │   ├── admin-preview/           # Protected Admin Console, /login (Google OAuth), and /auth/callback
+│   │   ├── api/                     # /health, /auth/*, /cms/bootstrap, /public/*, and /admin/* routes
 │   │   ├── globals.css
-│   │   ├── layout.tsx               # Root layout & DemoStoreProvider
+│   │   ├── layout.tsx               # Root layout & Store Provider
 │   │   ├── page.tsx                 # Redirects '/' -> '/en'
 │   │   ├── robots.ts                # Generates /robots.txt (disallows /admin-preview)
-│   │   └── sitemap.ts               # Generates /sitemap.xml for EN & AR routes
+│   │   └── sitemap.ts               # Dynamic /sitemap.xml from PostgreSQL services & projects
 │   ├── components/
 │   │   ├── about/                   # About page view
-│   │   ├── admin/                   # AdminShell, AdminDashboard, and 14 module views
-│   │   ├── careers/                 # CareersView & CareersApplicationForm
+│   │   ├── admin/                   # AdminShell, AdminDashboard, StaffModule & CMS/CRM modules
+│   │   ├── careers/                 # CareersView & CareersApplicationForm (with CV upload)
 │   │   ├── contact/                 # ContactView & ContactForm
-│   │   ├── home/                    # HomeView & 11 homepage sections
+│   │   ├── home/                    # HomeView & homepage sections
 │   │   ├── industries/              # IndustriesView
-│   │   ├── layout/                  # Header, Footer, MobileNav, SiteShell, LanguageSelector, Breadcrumbs, FloatingContactActions
+│   │   ├── layout/                  # Header, Footer, MobileNav, SiteShell (SSR DB hydration), LanguageSelector
 │   │   ├── projects/                # ProjectsView, ProjectDetailView, ImageGallery, BeforeAfterSlider
 │   │   ├── quality/                 # QualitySafetyView
-│   │   ├── quotation/               # QuotationView & QuotationForm
+│   │   ├── quotation/               # QuotationView & QuotationForm (with chunked file upload)
 │   │   ├── services/                # ServicesOverviewView & ServiceDetailView
 │   │   └── shared/                  # PageHero, SectionHeading, CTASection, FileUploader, cards & icons
 │   ├── data/
-│   │   └── corporate-content.ts     # Approach steps, service FAQs/process, role categories, HSE pillars, cert placeholders
+│   │   └── corporate-content.ts     # Approach steps, service FAQs/process, role categories, HSE pillars
 │   ├── i18n/
-│   │   ├── dictionaries.ts          # Full EN and AR copy dictionaries
+│   │   ├── dictionaries.ts          # Full EN and AR production copy dictionaries
 │   │   └── use-dictionary.ts        # Locale validation & localized helpers
 │   ├── lib/
-│   │   ├── constants.ts             # DEMO_MODE flag, COMPANY_FACTS, seed data, 12 published + 6 pending services
-│   │   ├── demo-store.tsx           # React Context + sanitized browser localStorage state
-│   │   └── integration-contracts.ts # Typed backend contracts & BACKEND_API_ROUTES map
+│   │   ├── constants.ts             # DEMO_MODE = false, COMPANY_FACTS, baseline seed data
+│   │   ├── demo-store.tsx           # PostgreSQL-backed React Context & async API client hooks
+│   │   ├── upload-client.ts         # Browser file uploader (FormData <=2MB, 1.5MB base64 chunks >2MB)
+│   │   ├── supabase-browser.ts      # Browser Supabase Google OAuth helper
+│   │   └── server/
+│   │       ├── db.ts                # PostgreSQL Pool, schema bootstrap, CMS & submission queries
+│   │       └── supabase-auth.ts     # Server token verification, staff RBAC & HTTP-only cookie signing
 │   ├── seo/
 │   │   └── metadata.ts              # Bilingual metadata builder, hreflang alternates & Schema.org JSON-LD
 │   ├── types/
-│   │   └── index.ts                 # Domain models and backend integration interfaces
+│   │   └── index.ts                 # Domain models, AdminStaffMember, AttachmentMeta & bootstrap contracts
 │   └── validation/
 │       └── forms.ts                 # Zod schemas and CV / quotation file upload validators
+├── .env.example
 ├── next.config.ts
 ├── package.json
 ├── postcss.config.mjs
@@ -230,31 +212,50 @@ shams-al-diyar-contracting-website/
 | Route | Purpose | Notes |
 | :--- | :--- | :--- |
 | `/` | Root entry | Redirects to `/en` |
-| `/en`, `/ar` | Localized Home | Full RTL (`dir="rtl"`) and Arabic typography on `/ar/*` |
-| `/en/about`, `/ar/about` | Company Overview | Sri Lanka 2004 roots, Qatar 2026 establishment, Mission & Vision, Leadership, License placeholders |
+| `/en`, `/ar` | Localized Home | Full RTL (`dir="rtl"`) and Arabic typography on `/ar/*`, SSR-hydrated from PostgreSQL |
+| `/en/about`, `/ar/about` | Company Overview | Sri Lanka 2004 roots, Qatar 2026 establishment, Mission & Vision, Leadership |
 | `/en/services`, `/ar/services` | Services Directory | 12 `published` Company Profile services + 6 `pending_approval` broad category templates |
 | `/en/services/[slug]` | Service Detail | Scope, execution steps, safety notes, FAQs, and pre-linked quote CTA |
-| `/en/projects`, `/ar/projects` | Portfolio | Starts empty (`SEED_PROJECTS = []`) per no-fabrication policy; supports live items added in `/admin-preview` |
+| `/en/projects`, `/ar/projects` | Portfolio | Starts empty (`SEED_PROJECTS = []`); displays live projects published in PostgreSQL |
 | `/en/projects/[slug]` | Project Case Study | Gallery, specifications, and before/after slider |
 | `/en/industries`, `/ar/industries` | Target Sectors | 8 intended service sectors with market disclaimer |
 | `/en/quality-safety`, `/ar/quality-safety` | Quality & HSE | Site inspection procedures, HSE standards, and certification placeholders |
-| `/en/careers`, `/ar/careers` | Careers & CV Intake | Shows `NO CURRENT VACANCIES` by default (`SEED_VACANCIES = []`) + General CV form |
-| `/en/request-quote`, `/ar/request-quote` | Request a Quotation | Multi-service scope selector + drawing/photo/document/video metadata uploader |
+| `/en/careers`, `/ar/careers` | Careers & CV Intake | Live vacancies from PostgreSQL + General CV form with binary CV upload |
+| `/en/request-quote`, `/ar/request-quote` | Request a Quotation | Multi-service scope selector + chunked drawing/photo/document/video upload |
 | `/en/quotation`, `/ar/quotation` | Legacy Alias | Redirects to `/${lang}/request-quote` (`noindex`) |
-| `/en/contact`, `/ar/contact` | Contact Us | Doha office details, enquiry form, working hours & social placeholders |
-| `/en/legal/privacy`, `/en/legal/terms` | Legal Templates | Bilingual Privacy Policy & Terms of Use marked pending management/legal review (also under `/ar/legal/*`) |
-| `/admin-preview` | Admin Demo Console | 14 CMS/CRM preview modules (`noindex, nofollow`, disallowed in `robots.txt`) |
-| `/sitemap.xml` | XML Sitemap | Generated via `src/app/sitemap.ts` for `/en/*`, `/ar/*`, and all service slugs |
+| `/en/contact`, `/ar/contact` | Contact Us | Doha office details, PostgreSQL-backed enquiry form, working hours & social links |
+| `/en/legal/privacy`, `/en/legal/terms` | Legal Pages | Bilingual Privacy Policy & Terms of Use |
+| `/admin-preview` | Admin Console | Protected CMS/CRM & Staff portal (`noindex, nofollow`, disallowed in `robots.txt`) |
+| `/admin-preview/login` | Staff Sign-In | Google OAuth via Supabase + optional fallback credentials |
+| `/sitemap.xml` | XML Sitemap | Dynamic (`force-dynamic`) from live PostgreSQL services & projects |
 | `/robots.txt` | Crawler Policy | Generated via `src/app/robots.ts`, disallowing `/admin-preview` |
 
 ---
 
-## Getting Started
+## Getting Started (Next.js App)
 
 ### Prerequisites
 
-- **Node.js** `20.x` or `22.x` (tested on Node `v22.20.0`)
+- **Node.js** `20.x` or `22.x`
 - **npm** `10+`
+- **PostgreSQL** database (e.g., Supabase) & **Supabase** project with Google OAuth enabled
+
+### Environment Variables
+
+Copy [`.env.example`](.env.example) to `.env.local` and configure:
+
+| Variable | Required | Description |
+| :--- | :--- | :--- |
+| `DATABASE_URL` | Yes | PostgreSQL connection string (`POSTGRES_URL` and `DB_URL` are also accepted). |
+| `SUPABASE_URL` | Yes | Supabase project URL (`https://<project-ref>.supabase.co`). |
+| `SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable/anon key for Google OAuth flow. |
+| `SUPABASE_SECRET_KEY` | Recommended | Supabase secret/service-role key for server-side token verification. |
+| `ADMIN_GOOGLE_EMAILS` | Recommended | Comma-separated Google email addresses granted `admin` role on sign-in. |
+| `SESSION_SECRET` | Yes | Random 32+ byte secret used to sign HTTP-only admin session cookies. |
+| `NEXT_PUBLIC_SITE_URL` | Optional | Canonical base URL (no trailing slash). |
+
+> [!CAUTION]
+> Never commit `.env.local`, database passwords, or `SUPABASE_SECRET_KEY` / `SESSION_SECRET` values to Git.
 
 ### Installation & Local Development
 
@@ -263,15 +264,12 @@ npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) (automatically redirects to `/en`) or visit:
+Open [http://localhost:3000](http://localhost:3000) (redirects to `/en`) or visit:
 - English Home: [http://localhost:3000/en](http://localhost:3000/en)
 - Arabic Home (RTL): [http://localhost:3000/ar](http://localhost:3000/ar)
-- Admin Dashboard Preview: [http://localhost:3000/admin-preview](http://localhost:3000/admin-preview)
+- Staff Sign-In / Admin Console: [http://localhost:3000/admin-preview](http://localhost:3000/admin-preview)
 
-Press `Ctrl+C` in the terminal to stop the development server.
 ### Quality Checks & Production Build
-
-Run the exact scripts defined in `package.json`:
 
 ```bash
 # TypeScript type checking (tsc --noEmit)
@@ -289,25 +287,13 @@ npm run start
 
 ---
 
-## Deploying to Vercel
-
-This repository is pre-configured for zero-config Vercel deployment (`vercel.json` + `engines.node >= 20.0.0` in `package.json`):
+## Deploying to Vercel (Next.js)
 
 1. **Import Repository:** In Vercel, select **Add New Project** and import `https://github.com/Sabryilyas/shams-al-diyar-contracting-website`.
-2. **Framework Preset:** Next.js is automatically detected (`framework: "nextjs"`, default `npm run build` and `.next` output).
-3. **Environment Variables (Optional):** `NEXT_PUBLIC_SITE_URL` (see [`.env.example`](.env.example)) is optional. When omitted, `getSiteBaseUrl()` automatically resolves `NEXT_PUBLIC_SITE_URL` → `https://$VERCEL_PROJECT_PRODUCTION_URL` → `https://$VERCEL_URL` → `DEFAULT_SEO_SETTINGS.canonicalBaseUrl` so Preview and Production deployments generate valid `metadataBase`, OpenGraph, `/sitemap.xml`, and `/robots.txt` URLs immediately, even before a custom domain is attached.
-4. **Custom Domain:** Once your official domain (e.g. `https://shamsaldiyar.qa`) is connected in Vercel **Settings → Domains**, optionally set `NEXT_PUBLIC_SITE_URL` to match it and redeploy.
-
----
-
-## Demo Mode Behavior (`DEMO_MODE = true`)
-
-The application currently runs with `export const DEMO_MODE = true;` in `src/lib/constants.ts`:
-
-- **No Backend / Email / DB Persistence:** Submitting the **Request a Quote**, **Careers Application**, or **Contact** forms does **not** send emails, write to a remote database, or upload files to a server.
-- **Sanitized Browser Storage:** `DemoStoreProvider` (`src/lib/demo-store.tsx`) persists demonstration state locally in `window.localStorage` under the key `shams_al_diyar_demo_store_v1`.
-- **PII & CV Protection:** `sanitizeStateForStorage()` masks emails, phone/WhatsApp numbers, and applicant names (e.g. `FirstName (Demo)`, `isDemoRedacted: true`) before writing to `localStorage`. Raw CV binaries (`.pdf`, `.doc`, `.docx`) and quotation attachments are **never** written to `localStorage` or transmitted externally—only safe file metadata (file name, MIME type, size, category) is retained for preview in `/admin-preview`.
-- **Admin Preview Notice:** `/admin-preview` displays a persistent top banner: `"DEMO MODE — DATA IS STORED LOCALLY IN THIS BROWSER."` and provides a **Reset Demo Data** action to restore seed defaults.
+2. **Framework Preset:** Next.js is automatically detected (`vercel.json` + `engines.node >= 20.0.0`).
+3. **Environment Variables:** Add `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `ADMIN_GOOGLE_EMAILS`, and `SESSION_SECRET` in Vercel **Project Settings → Environment Variables**.
+4. **Supabase Redirect URL:** In Supabase Dashboard → **Authentication → URL Configuration → Redirect URLs**, add `https://<your-vercel-domain>/admin-preview/auth/callback`.
+5. **Custom Domain (Optional):** Attach your domain in Vercel **Settings → Domains** and optionally set `NEXT_PUBLIC_SITE_URL`.
 
 ---
 
@@ -315,8 +301,6 @@ The application currently runs with `export const DEMO_MODE = true;` in `src/lib
 
 | Document | Purpose |
 | :--- | :--- |
-| [`docs/INTEGRATION_CHECKLIST.md`](docs/INTEGRATION_CHECKLIST.md) | Step-by-step engineering guide to implement `src/lib/integration-contracts.ts` for production auth, PostgreSQL/Prisma, S3/R2 file storage, transactional email, RBAC, and environment variables. |
-| [`docs/CONTENT_APPROVAL.md`](docs/CONTENT_APPROVAL.md) | Comprehensive pre-launch review checklist of every item awaiting Shams Al Diyar Contracting management and legal sign-off. |
+| [`docs/INTEGRATION_CHECKLIST.md`](docs/INTEGRATION_CHECKLIST.md) | Production PostgreSQL schema, Supabase Google OAuth, chunked upload API, and RBAC reference. |
+| [`docs/CONTENT_APPROVAL.md`](docs/CONTENT_APPROVAL.md) | Pre-launch review checklist of items awaiting Shams Al Diyar Contracting management and legal sign-off. |
 | [`docs/ASSET_CREDITS.md`](docs/ASSET_CREDITS.md) | Verification report, dimensions, authenticity notes, and stock license credits for all 26 local images in `public/images/`. |
-
-</details>

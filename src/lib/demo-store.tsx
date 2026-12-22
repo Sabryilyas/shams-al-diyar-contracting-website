@@ -6,6 +6,7 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import {
@@ -19,8 +20,13 @@ import {
   SEED_TESTIMONIALS,
   SEED_VACANCIES,
 } from '@/lib/constants';
+import type { AdminSessionPayload } from '@/lib/server/supabase-auth';
 import type {
+  AdminOverviewData,
+  AdminRole,
+  AdminStaffMember,
   ApplicationStatus,
+  AttachmentMeta,
   BannerItem,
   ContactEnquiryRecord,
   DemoStoreState,
@@ -28,6 +34,7 @@ import type {
   JobApplicationRecord,
   Locale,
   ProjectItem,
+  PublicBootstrapData,
   QuotationRequestRecord,
   QuotationStatus,
   SeoSettings,
@@ -38,10 +45,28 @@ import type {
   VacancyItem,
 } from '@/types';
 
-const STORAGE_KEY = 'shams_al_diyar_demo_store_v1';
+export type SubmissionKind = 'quotation' | 'application' | 'enquiry';
 
-function createInitialState(): DemoStoreState {
-  const nowIso = '2026-02-15T09:00:00.000Z';
+function createInitialState(initialPublicData?: PublicBootstrapData): DemoStoreState {
+  const nowIso = new Date(0).toISOString();
+  if (initialPublicData) {
+    return {
+      locale: initialPublicData.siteSettings.defaultLocale ?? DEFAULT_SITE_SETTINGS.defaultLocale,
+      services: initialPublicData.services,
+      projects: initialPublicData.projects,
+      industries: initialPublicData.industries,
+      vacancies: initialPublicData.vacancies,
+      testimonials: initialPublicData.testimonials,
+      banners: initialPublicData.banners,
+      siteSettings: initialPublicData.siteSettings,
+      seoSettings: initialPublicData.seoSettings,
+      jobApplications: [],
+      quotationRequests: [],
+      contactEnquiries: [],
+      lastUpdatedAt: nowIso,
+    };
+  }
+
   return {
     locale: DEFAULT_SITE_SETTINGS.defaultLocale,
     services: SEED_SERVICES,
@@ -59,70 +84,34 @@ function createInitialState(): DemoStoreState {
   };
 }
 
-function maskEmail(email: string): string {
-  const parts = email.split('@');
-  if (parts.length !== 2) return '***@redacted.demo';
-  const local = parts[0];
-  const visible = local.slice(0, 1) || '*';
-  return `${visible}***@${parts[1]}`;
-}
+async function parseApiResponse<T>(res: Response): Promise<T> {
+  const text = await res.text();
+  let data: Record<string, unknown> = {};
+  if (text) {
+    try {
+      data = JSON.parse(text) as Record<string, unknown>;
+    } catch {
+      if (!res.ok) {
+        throw new Error(`Request failed (${res.status}): ${text.slice(0, 200)}`);
+      }
+      throw new Error('Server returned invalid JSON.');
+    }
+  }
 
-function maskPhone(phone: string): string {
-  const trimmed = phone.trim();
-  if (trimmed.length <= 4) return '****';
-  return `${trimmed.slice(0, 4)} **** ${trimmed.slice(-2)}`;
-}
+  if (!res.ok) {
+    const errorMessage =
+      typeof data.error === 'string' && data.error.trim().length > 0
+        ? data.error
+        : `Request failed with status ${res.status}.`;
+    throw new Error(errorMessage);
+  }
 
-/**
- * Strips raw CV files and sensitive applicant PII before writing demo state to
- * browser localStorage so no private personal data or CV documents are stored
- * on the client disk.
- */
-function sanitizeStateForStorage(state: DemoStoreState): DemoStoreState {
-  return {
-    ...state,
-    jobApplications: state.jobApplications.map((app) => ({
-      id: app.id,
-      vacancyId: app.vacancyId,
-      vacancyTitle: app.vacancyTitle,
-      applicantName: app.applicantName.split(' ')[0]
-        ? `${app.applicantName.split(' ')[0]} (Demo)`
-        : 'Applicant (Demo)',
-      email: maskEmail(app.email),
-      phone: maskPhone(app.phone),
-      whatsapp: app.whatsapp ? maskPhone(app.whatsapp) : undefined,
-      department: app.department,
-      qualifications: app.qualifications,
-      yearsExperience: app.yearsExperience,
-      currentLocation: app.currentLocation,
-      cvFileName: app.cvFileName,
-      cvFileSizeBytes: app.cvFileSizeBytes,
-      cvMimeType: app.cvMimeType,
-      status: app.status,
-      submittedAt: app.submittedAt,
-      isDemoRedacted: true,
-    })),
-    quotationRequests: state.quotationRequests.map((req) => ({
-      ...req,
-      email: maskEmail(req.email),
-      phone: maskPhone(req.phone),
-      whatsapp: req.whatsapp ? maskPhone(req.whatsapp) : undefined,
-    })),
-    contactEnquiries: state.contactEnquiries.map((enq) => ({
-      ...enq,
-      email: maskEmail(enq.email),
-      phone: enq.phone ? maskPhone(enq.phone) : undefined,
-    })),
-  };
-}
-
-function generateId(prefix: string): string {
-  const random = Math.random().toString(36).slice(2, 8).toUpperCase();
-  return `${prefix}-${Date.now().toString(36).toUpperCase()}-${random}`;
+  return data as T;
 }
 
 export interface SubmitQuotationInput {
   clientName: string;
+  contactPerson?: string;
   companyName?: string;
   email: string;
   phone: string;
@@ -134,8 +123,10 @@ export interface SubmitQuotationInput {
   targetTimeline?: string;
   expectedStartDate?: string;
   budgetRange?: string;
+  attachments?: AttachmentMeta[];
   attachmentNames?: { name: string; category: string; sizeBytes: number }[];
   scopeDetails: string;
+  consent?: boolean;
 }
 
 export interface SubmitJobApplicationInput {
@@ -151,9 +142,11 @@ export interface SubmitJobApplicationInput {
   yearsExperience: number;
   currentLocation: string;
   coverNote?: string;
+  cvAttachmentId?: string;
   cvFileName?: string;
   cvFileSizeBytes?: number;
   cvMimeType?: string;
+  consent?: boolean;
 }
 
 export interface SubmitContactEnquiryInput {
@@ -163,6 +156,7 @@ export interface SubmitContactEnquiryInput {
   subject: string;
   message: string;
   preferredChannel?: 'phone' | 'email' | 'whatsapp';
+  consent?: boolean;
 }
 
 export interface DemoStoreContextValue {
@@ -171,98 +165,133 @@ export interface DemoStoreContextValue {
   isHydrated: boolean;
   publishedServices: ServiceItem[];
   pendingServices: ServiceItem[];
+  adminUser: AdminSessionPayload | null;
+  staff: AdminStaffMember[];
+  isLoadingAdmin: boolean;
   setLocale: (locale: Locale) => void;
   toggleLocale: () => void;
-  addService: (service: Omit<ServiceItem, 'id' | 'createdAt' | 'updatedAt'>) => ServiceItem;
-  updateService: (id: string, updates: Partial<ServiceItem>) => void;
-  deleteService: (id: string) => void;
-  setServiceStatus: (id: string, status: ServiceStatus) => void;
-  addProject: (project: Omit<ProjectItem, 'id'>) => ProjectItem;
-  updateProject: (id: string, updates: Partial<ProjectItem>) => void;
-  deleteProject: (id: string) => void;
-  addVacancy: (vacancy: Omit<VacancyItem, 'id' | 'postedAt'>) => VacancyItem;
-  updateVacancy: (id: string, updates: Partial<VacancyItem>) => void;
-  deleteVacancy: (id: string) => void;
-  addTestimonial: (testimonial: Omit<TestimonialItem, 'id'>) => TestimonialItem;
-  updateTestimonial: (id: string, updates: Partial<TestimonialItem>) => void;
-  deleteTestimonial: (id: string) => void;
-  addBanner: (banner: Omit<BannerItem, 'id'>) => BannerItem;
-  updateBanner: (id: string, updates: Partial<BannerItem>) => void;
-  deleteBanner: (id: string) => void;
-  updateSiteSettings: (updates: Partial<SiteSettings>) => void;
-  updateSeoSettings: (updates: Partial<SeoSettings>) => void;
-  submitQuotation: (input: SubmitQuotationInput) => QuotationRequestRecord;
-  updateQuotationStatus: (id: string, status: QuotationStatus) => void;
-  submitJobApplication: (input: SubmitJobApplicationInput) => JobApplicationRecord;
-  updateApplicationStatus: (id: string, status: ApplicationStatus) => void;
-  submitContactEnquiry: (input: SubmitContactEnquiryInput) => ContactEnquiryRecord;
-  updateEnquiryStatus: (id: string, status: EnquiryStatus) => void;
-  resetDemoData: () => void;
+  hydratePublicData: (data: PublicBootstrapData) => void;
+  refreshPublicData: () => Promise<void>;
+  hydrateAdminData: (overview: AdminOverviewData, admin: AdminSessionPayload | null) => void;
+  loadAdminOverview: () => Promise<void>;
+  signOut: () => Promise<void>;
+  addOrUpdateStaff: (
+    email: string,
+    role: AdminRole,
+    name?: string
+  ) => Promise<AdminStaffMember>;
+  removeStaff: (email: string) => Promise<void>;
+  addService: (
+    service: Omit<ServiceItem, 'id' | 'createdAt' | 'updatedAt'>
+  ) => Promise<ServiceItem>;
+  updateService: (id: string, updates: Partial<ServiceItem>) => Promise<ServiceItem>;
+  deleteService: (id: string) => Promise<void>;
+  setServiceStatus: (id: string, status: ServiceStatus) => Promise<ServiceItem>;
+  addProject: (project: Omit<ProjectItem, 'id'>) => Promise<ProjectItem>;
+  updateProject: (id: string, updates: Partial<ProjectItem>) => Promise<ProjectItem>;
+  deleteProject: (id: string) => Promise<void>;
+  addVacancy: (vacancy: Omit<VacancyItem, 'id' | 'postedAt'>) => Promise<VacancyItem>;
+  updateVacancy: (id: string, updates: Partial<VacancyItem>) => Promise<VacancyItem>;
+  deleteVacancy: (id: string) => Promise<void>;
+  addTestimonial: (
+    testimonial: Omit<TestimonialItem, 'id'>
+  ) => Promise<TestimonialItem>;
+  updateTestimonial: (
+    id: string,
+    updates: Partial<TestimonialItem>
+  ) => Promise<TestimonialItem>;
+  deleteTestimonial: (id: string) => Promise<void>;
+  addBanner: (banner: Omit<BannerItem, 'id'>) => Promise<BannerItem>;
+  updateBanner: (id: string, updates: Partial<BannerItem>) => Promise<BannerItem>;
+  deleteBanner: (id: string) => Promise<void>;
+  updateSiteSettings: (updates: Partial<SiteSettings>) => Promise<SiteSettings>;
+  updateSeoSettings: (updates: Partial<SeoSettings>) => Promise<SeoSettings>;
+  submitQuotation: (input: SubmitQuotationInput) => Promise<QuotationRequestRecord>;
+  updateQuotationStatus: (id: string, status: QuotationStatus) => Promise<void>;
+  submitJobApplication: (
+    input: SubmitJobApplicationInput
+  ) => Promise<JobApplicationRecord>;
+  updateApplicationStatus: (id: string, status: ApplicationStatus) => Promise<void>;
+  submitContactEnquiry: (
+    input: SubmitContactEnquiryInput
+  ) => Promise<ContactEnquiryRecord>;
+  updateEnquiryStatus: (id: string, status: EnquiryStatus) => Promise<void>;
+  deleteSubmission: (kind: SubmissionKind, id: string) => Promise<void>;
 }
 
 const DemoStoreContext = createContext<DemoStoreContextValue | null>(null);
 
-export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<DemoStoreState>(createInitialState);
-  const [isHydrated, setIsHydrated] = useState(false);
+export function DemoStoreProvider({
+  children,
+  initialPublicData,
+}: {
+  children: React.ReactNode;
+  initialPublicData?: PublicBootstrapData;
+}) {
+  const [state, setState] = useState<DemoStoreState>(() =>
+    createInitialState(initialPublicData)
+  );
+  const [isHydrated, setIsHydrated] = useState<boolean>(Boolean(initialPublicData));
+  const [adminUser, setAdminUser] = useState<AdminSessionPayload | null>(null);
+  const [staff, setStaff] = useState<AdminStaffMember[]>([]);
+  const [isLoadingAdmin, setIsLoadingAdmin] = useState<boolean>(false);
+  const hasPublicHydrationRef = useRef<boolean>(Boolean(initialPublicData));
 
-  // Hydrate safely on client after initial mount
+  const hydratePublicData = useCallback((data: PublicBootstrapData) => {
+    hasPublicHydrationRef.current = true;
+    setState((prev) => ({
+      ...prev,
+      services: data.services,
+      projects: data.projects,
+      industries: data.industries,
+      vacancies: data.vacancies,
+      testimonials: data.testimonials,
+      banners: data.banners,
+      siteSettings: data.siteSettings,
+      seoSettings: data.seoSettings,
+      lastUpdatedAt: new Date().toISOString(),
+    }));
+    setIsHydrated(true);
+  }, []);
+
+  const refreshPublicData = useCallback(async () => {
+    const res = await fetch('/api/cms/bootstrap', {
+      method: 'GET',
+      cache: 'no-store',
+    });
+    const data = await parseApiResponse<PublicBootstrapData>(res);
+    hydratePublicData(data);
+  }, [hydratePublicData]);
+
+  // If no SSR initialPublicData was provided via hydratePublicData, load live DB data on mount
   useEffect(() => {
+    if (hasPublicHydrationRef.current) return;
     let cancelled = false;
-    const timer = window.setTimeout(() => {
-      if (cancelled) return;
+
+    void (async () => {
       try {
-        const raw = window.localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw) as Partial<DemoStoreState>;
-          const base = createInitialState();
-          setState({
-            ...base,
-            ...parsed,
-            siteSettings: {
-              ...base.siteSettings,
-              ...(parsed.siteSettings ?? {}),
-            },
-            seoSettings: {
-              ...base.seoSettings,
-              ...(parsed.seoSettings ?? {}),
-            },
-            services: Array.isArray(parsed.services) ? parsed.services : base.services,
-            projects: Array.isArray(parsed.projects) ? parsed.projects : base.projects,
-            industries: Array.isArray(parsed.industries) ? parsed.industries : base.industries,
-            vacancies: Array.isArray(parsed.vacancies) ? parsed.vacancies : base.vacancies,
-            testimonials: Array.isArray(parsed.testimonials) ? parsed.testimonials : base.testimonials,
-            banners: Array.isArray(parsed.banners) ? parsed.banners : base.banners,
-            jobApplications: Array.isArray(parsed.jobApplications) ? parsed.jobApplications : [],
-            quotationRequests: Array.isArray(parsed.quotationRequests) ? parsed.quotationRequests : [],
-            contactEnquiries: Array.isArray(parsed.contactEnquiries) ? parsed.contactEnquiries : [],
-          });
+        const res = await fetch('/api/cms/bootstrap', {
+          method: 'GET',
+          cache: 'no-store',
+        });
+        if (!res.ok) return;
+        const data = (await res.json()) as PublicBootstrapData;
+        if (!cancelled) {
+          hydratePublicData(data);
         }
       } catch {
-        // Ignore malformed localStorage payload and continue with clean defaults
+        // Keep baseline defaults if bootstrap request fails
       } finally {
         if (!cancelled) {
           setIsHydrated(true);
         }
       }
-    }, 0);
+    })();
 
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
     };
-  }, []);
-
-  // Persist sanitized non-sensitive state whenever state changes after hydration
-  useEffect(() => {
-    if (!isHydrated) return;
-    try {
-      const safePayload = sanitizeStateForStorage(state);
-      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(safePayload));
-    } catch {
-      // Ignore storage quota or private-browsing errors
-    }
-  }, [state, isHydrated]);
+  }, [hydratePublicData]);
 
   // Synchronize HTML lang and dir attributes for bilingual EN/AR support
   useEffect(() => {
@@ -287,37 +316,138 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const addService = useCallback(
-    (service: Omit<ServiceItem, 'id' | 'createdAt' | 'updatedAt'>): ServiceItem => {
-      const now = new Date().toISOString();
-      const created: ServiceItem = {
-        ...service,
-        id: generateId('srv'),
-        createdAt: now,
-        updatedAt: now,
-      };
+  const hydrateAdminData = useCallback(
+    (overview: AdminOverviewData, admin: AdminSessionPayload | null) => {
+      hasPublicHydrationRef.current = true;
+      setAdminUser(admin);
+      setStaff(overview.staff ?? []);
       setState((prev) => ({
         ...prev,
-        services: [...prev.services, created].sort((a, b) => a.order - b.order),
-        lastUpdatedAt: now,
+        services: overview.services,
+        projects: overview.projects,
+        industries: overview.industries,
+        vacancies: overview.vacancies,
+        testimonials: overview.testimonials,
+        banners: overview.banners,
+        siteSettings: overview.siteSettings,
+        seoSettings: overview.seoSettings,
+        jobApplications: overview.jobApplications,
+        quotationRequests: overview.quotationRequests,
+        contactEnquiries: overview.contactEnquiries,
+        lastUpdatedAt: new Date().toISOString(),
       }));
-      return created;
+      setIsHydrated(true);
     },
     []
   );
 
-  const updateService = useCallback((id: string, updates: Partial<ServiceItem>) => {
-    const now = new Date().toISOString();
+  const loadAdminOverview = useCallback(async () => {
+    setIsLoadingAdmin(true);
+    try {
+      const res = await fetch('/api/admin/overview', {
+        method: 'GET',
+        cache: 'no-store',
+      });
+      const data = await parseApiResponse<
+        AdminOverviewData & { admin?: AdminSessionPayload | null }
+      >(res);
+      hydrateAdminData(data, data.admin ?? null);
+    } finally {
+      setIsLoadingAdmin(false);
+    }
+  }, [hydrateAdminData]);
+
+  const signOut = useCallback(async () => {
+    const res = await fetch('/api/auth/session', { method: 'DELETE' });
+    await parseApiResponse<{ ok: boolean }>(res);
+    setAdminUser(null);
+    setStaff([]);
     setState((prev) => ({
       ...prev,
-      services: prev.services
-        .map((item) => (item.id === id ? { ...item, ...updates, updatedAt: now } : item))
-        .sort((a, b) => a.order - b.order),
-      lastUpdatedAt: now,
+      jobApplications: [],
+      quotationRequests: [],
+      contactEnquiries: [],
     }));
   }, []);
 
-  const deleteService = useCallback((id: string) => {
+  const addOrUpdateStaff = useCallback(
+    async (
+      email: string,
+      role: AdminRole,
+      name?: string
+    ): Promise<AdminStaffMember> => {
+      const res = await fetch('/api/admin/staff', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, role, name }),
+      });
+      const data = await parseApiResponse<{
+        member: AdminStaffMember;
+        staff: AdminStaffMember[];
+      }>(res);
+      setStaff(data.staff);
+      return data.member;
+    },
+    []
+  );
+
+  const removeStaff = useCallback(async (email: string): Promise<void> => {
+    const res = await fetch(
+      `/api/admin/staff?email=${encodeURIComponent(email)}`,
+      { method: 'DELETE' }
+    );
+    const data = await parseApiResponse<{
+      ok: boolean;
+      staff: AdminStaffMember[];
+    }>(res);
+    setStaff(data.staff);
+  }, []);
+
+  const addService = useCallback(
+    async (
+      service: Omit<ServiceItem, 'id' | 'createdAt' | 'updatedAt'>
+    ): Promise<ServiceItem> => {
+      const res = await fetch('/api/admin/services', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(service),
+      });
+      const data = await parseApiResponse<{ item: ServiceItem }>(res);
+      setState((prev) => ({
+        ...prev,
+        services: [...prev.services, data.item].sort((a, b) => a.order - b.order),
+        lastUpdatedAt: new Date().toISOString(),
+      }));
+      return data.item;
+    },
+    []
+  );
+
+  const updateService = useCallback(
+    async (id: string, updates: Partial<ServiceItem>): Promise<ServiceItem> => {
+      const res = await fetch('/api/admin/services', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...updates, id }),
+      });
+      const data = await parseApiResponse<{ item: ServiceItem }>(res);
+      setState((prev) => ({
+        ...prev,
+        services: prev.services
+          .map((item) => (item.id === id ? data.item : item))
+          .sort((a, b) => a.order - b.order),
+        lastUpdatedAt: new Date().toISOString(),
+      }));
+      return data.item;
+    },
+    []
+  );
+
+  const deleteService = useCallback(async (id: string): Promise<void> => {
+    const res = await fetch(`/api/admin/services?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    await parseApiResponse<{ ok: boolean }>(res);
     setState((prev) => ({
       ...prev,
       services: prev.services.filter((item) => item.id !== id),
@@ -325,36 +455,54 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const setServiceStatus = useCallback((id: string, status: ServiceStatus) => {
-    const now = new Date().toISOString();
-    setState((prev) => ({
-      ...prev,
-      services: prev.services.map((item) =>
-        item.id === id ? { ...item, status, updatedAt: now } : item
-      ),
-      lastUpdatedAt: now,
-    }));
-  }, []);
+  const setServiceStatus = useCallback(
+    async (id: string, status: ServiceStatus): Promise<ServiceItem> => {
+      return updateService(id, { status });
+    },
+    [updateService]
+  );
 
-  const addProject = useCallback((project: Omit<ProjectItem, 'id'>): ProjectItem => {
-    const created: ProjectItem = { ...project, id: generateId('prj') };
-    setState((prev) => ({
-      ...prev,
-      projects: [created, ...prev.projects],
-      lastUpdatedAt: new Date().toISOString(),
-    }));
-    return created;
-  }, []);
+  const addProject = useCallback(
+    async (project: Omit<ProjectItem, 'id'>): Promise<ProjectItem> => {
+      const res = await fetch('/api/admin/projects', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(project),
+      });
+      const data = await parseApiResponse<{ item: ProjectItem }>(res);
+      setState((prev) => ({
+        ...prev,
+        projects: [data.item, ...prev.projects],
+        lastUpdatedAt: new Date().toISOString(),
+      }));
+      return data.item;
+    },
+    []
+  );
 
-  const updateProject = useCallback((id: string, updates: Partial<ProjectItem>) => {
-    setState((prev) => ({
-      ...prev,
-      projects: prev.projects.map((item) => (item.id === id ? { ...item, ...updates } : item)),
-      lastUpdatedAt: new Date().toISOString(),
-    }));
-  }, []);
+  const updateProject = useCallback(
+    async (id: string, updates: Partial<ProjectItem>): Promise<ProjectItem> => {
+      const res = await fetch('/api/admin/projects', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...updates, id }),
+      });
+      const data = await parseApiResponse<{ item: ProjectItem }>(res);
+      setState((prev) => ({
+        ...prev,
+        projects: prev.projects.map((item) => (item.id === id ? data.item : item)),
+        lastUpdatedAt: new Date().toISOString(),
+      }));
+      return data.item;
+    },
+    []
+  );
 
-  const deleteProject = useCallback((id: string) => {
+  const deleteProject = useCallback(async (id: string): Promise<void> => {
+    const res = await fetch(`/api/admin/projects?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    await parseApiResponse<{ ok: boolean }>(res);
     setState((prev) => ({
       ...prev,
       projects: prev.projects.filter((item) => item.id !== id),
@@ -362,26 +510,47 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const addVacancy = useCallback((vacancy: Omit<VacancyItem, 'id' | 'postedAt'>): VacancyItem => {
-    const now = new Date().toISOString();
-    const created: VacancyItem = { ...vacancy, id: generateId('vac'), postedAt: now };
-    setState((prev) => ({
-      ...prev,
-      vacancies: [created, ...prev.vacancies],
-      lastUpdatedAt: now,
-    }));
-    return created;
-  }, []);
+  const addVacancy = useCallback(
+    async (vacancy: Omit<VacancyItem, 'id' | 'postedAt'>): Promise<VacancyItem> => {
+      const res = await fetch('/api/admin/vacancies', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(vacancy),
+      });
+      const data = await parseApiResponse<{ item: VacancyItem }>(res);
+      setState((prev) => ({
+        ...prev,
+        vacancies: [data.item, ...prev.vacancies],
+        lastUpdatedAt: new Date().toISOString(),
+      }));
+      return data.item;
+    },
+    []
+  );
 
-  const updateVacancy = useCallback((id: string, updates: Partial<VacancyItem>) => {
-    setState((prev) => ({
-      ...prev,
-      vacancies: prev.vacancies.map((item) => (item.id === id ? { ...item, ...updates } : item)),
-      lastUpdatedAt: new Date().toISOString(),
-    }));
-  }, []);
+  const updateVacancy = useCallback(
+    async (id: string, updates: Partial<VacancyItem>): Promise<VacancyItem> => {
+      const res = await fetch('/api/admin/vacancies', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...updates, id }),
+      });
+      const data = await parseApiResponse<{ item: VacancyItem }>(res);
+      setState((prev) => ({
+        ...prev,
+        vacancies: prev.vacancies.map((item) => (item.id === id ? data.item : item)),
+        lastUpdatedAt: new Date().toISOString(),
+      }));
+      return data.item;
+    },
+    []
+  );
 
-  const deleteVacancy = useCallback((id: string) => {
+  const deleteVacancy = useCallback(async (id: string): Promise<void> => {
+    const res = await fetch(`/api/admin/vacancies?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    await parseApiResponse<{ ok: boolean }>(res);
     setState((prev) => ({
       ...prev,
       vacancies: prev.vacancies.filter((item) => item.id !== id),
@@ -389,27 +558,53 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const addTestimonial = useCallback((testimonial: Omit<TestimonialItem, 'id'>): TestimonialItem => {
-    const created: TestimonialItem = { ...testimonial, id: generateId('tst') };
-    setState((prev) => ({
-      ...prev,
-      testimonials: [created, ...prev.testimonials],
-      lastUpdatedAt: new Date().toISOString(),
-    }));
-    return created;
-  }, []);
+  const addTestimonial = useCallback(
+    async (testimonial: Omit<TestimonialItem, 'id'>): Promise<TestimonialItem> => {
+      const res = await fetch('/api/admin/testimonials', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(testimonial),
+      });
+      const data = await parseApiResponse<{ item: TestimonialItem }>(res);
+      setState((prev) => ({
+        ...prev,
+        testimonials: [data.item, ...prev.testimonials],
+        lastUpdatedAt: new Date().toISOString(),
+      }));
+      return data.item;
+    },
+    []
+  );
 
-  const updateTestimonial = useCallback((id: string, updates: Partial<TestimonialItem>) => {
-    setState((prev) => ({
-      ...prev,
-      testimonials: prev.testimonials.map((item) =>
-        item.id === id ? { ...item, ...updates } : item
-      ),
-      lastUpdatedAt: new Date().toISOString(),
-    }));
-  }, []);
+  const updateTestimonial = useCallback(
+    async (
+      id: string,
+      updates: Partial<TestimonialItem>
+    ): Promise<TestimonialItem> => {
+      const res = await fetch('/api/admin/testimonials', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...updates, id }),
+      });
+      const data = await parseApiResponse<{ item: TestimonialItem }>(res);
+      setState((prev) => ({
+        ...prev,
+        testimonials: prev.testimonials.map((item) =>
+          item.id === id ? data.item : item
+        ),
+        lastUpdatedAt: new Date().toISOString(),
+      }));
+      return data.item;
+    },
+    []
+  );
 
-  const deleteTestimonial = useCallback((id: string) => {
+  const deleteTestimonial = useCallback(async (id: string): Promise<void> => {
+    const res = await fetch(
+      `/api/admin/testimonials?id=${encodeURIComponent(id)}`,
+      { method: 'DELETE' }
+    );
+    await parseApiResponse<{ ok: boolean }>(res);
     setState((prev) => ({
       ...prev,
       testimonials: prev.testimonials.filter((item) => item.id !== id),
@@ -417,25 +612,47 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const addBanner = useCallback((banner: Omit<BannerItem, 'id'>): BannerItem => {
-    const created: BannerItem = { ...banner, id: generateId('bnr') };
-    setState((prev) => ({
-      ...prev,
-      banners: [created, ...prev.banners],
-      lastUpdatedAt: new Date().toISOString(),
-    }));
-    return created;
-  }, []);
+  const addBanner = useCallback(
+    async (banner: Omit<BannerItem, 'id'>): Promise<BannerItem> => {
+      const res = await fetch('/api/admin/banners', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(banner),
+      });
+      const data = await parseApiResponse<{ item: BannerItem }>(res);
+      setState((prev) => ({
+        ...prev,
+        banners: [data.item, ...prev.banners],
+        lastUpdatedAt: new Date().toISOString(),
+      }));
+      return data.item;
+    },
+    []
+  );
 
-  const updateBanner = useCallback((id: string, updates: Partial<BannerItem>) => {
-    setState((prev) => ({
-      ...prev,
-      banners: prev.banners.map((item) => (item.id === id ? { ...item, ...updates } : item)),
-      lastUpdatedAt: new Date().toISOString(),
-    }));
-  }, []);
+  const updateBanner = useCallback(
+    async (id: string, updates: Partial<BannerItem>): Promise<BannerItem> => {
+      const res = await fetch('/api/admin/banners', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...updates, id }),
+      });
+      const data = await parseApiResponse<{ item: BannerItem }>(res);
+      setState((prev) => ({
+        ...prev,
+        banners: prev.banners.map((item) => (item.id === id ? data.item : item)),
+        lastUpdatedAt: new Date().toISOString(),
+      }));
+      return data.item;
+    },
+    []
+  );
 
-  const deleteBanner = useCallback((id: string) => {
+  const deleteBanner = useCallback(async (id: string): Promise<void> => {
+    const res = await fetch(`/api/admin/banners?id=${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    });
+    await parseApiResponse<{ ok: boolean }>(res);
     setState((prev) => ({
       ...prev,
       banners: prev.banners.filter((item) => item.id !== id),
@@ -443,129 +660,195 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
     }));
   }, []);
 
-  const updateSiteSettings = useCallback((updates: Partial<SiteSettings>) => {
-    setState((prev) => ({
-      ...prev,
-      siteSettings: {
-        ...prev.siteSettings,
-        ...updates,
-        socialLinks: updates.socialLinks
-          ? { ...(prev.siteSettings.socialLinks ?? {}), ...updates.socialLinks }
-          : prev.siteSettings.socialLinks,
-        contentOverrides: updates.contentOverrides
-          ? { ...(prev.siteSettings.contentOverrides ?? {}), ...updates.contentOverrides }
-          : prev.siteSettings.contentOverrides,
-      },
-      lastUpdatedAt: new Date().toISOString(),
-    }));
-  }, []);
+  const updateSiteSettings = useCallback(
+    async (updates: Partial<SiteSettings>): Promise<SiteSettings> => {
+      const payload: Record<string, unknown> = { ...updates };
+      if ('contentOverrides' in updates && updates.contentOverrides === undefined) {
+        payload.contentOverrides = null;
+      }
 
-  const updateSeoSettings = useCallback((updates: Partial<SeoSettings>) => {
-    setState((prev) => ({
-      ...prev,
-      seoSettings: { ...prev.seoSettings, ...updates },
-      lastUpdatedAt: new Date().toISOString(),
-    }));
-  }, []);
+      const res = await fetch('/api/admin/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await parseApiResponse<{ siteSettings: SiteSettings }>(res);
+      setState((prev) => ({
+        ...prev,
+        siteSettings: data.siteSettings,
+        lastUpdatedAt: new Date().toISOString(),
+      }));
+      return data.siteSettings;
+    },
+    []
+  );
+
+  const updateSeoSettings = useCallback(
+    async (updates: Partial<SeoSettings>): Promise<SeoSettings> => {
+      const res = await fetch('/api/admin/seo', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updates),
+      });
+      const data = await parseApiResponse<{ seoSettings: SeoSettings }>(res);
+      setState((prev) => ({
+        ...prev,
+        seoSettings: data.seoSettings,
+        lastUpdatedAt: new Date().toISOString(),
+      }));
+      return data.seoSettings;
+    },
+    []
+  );
 
   const submitQuotation = useCallback(
-    (input: SubmitQuotationInput): QuotationRequestRecord => {
-      const now = new Date().toISOString();
-      const record: QuotationRequestRecord = {
-        ...input,
-        id: generateId('qt'),
-        referenceCode: `SAD-QT-${Math.floor(100000 + Math.random() * 900000)}`,
-        status: 'new',
-        submittedAt: now,
-      };
+    async (input: SubmitQuotationInput): Promise<QuotationRequestRecord> => {
+      const res = await fetch('/api/public/quotations', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...input,
+          contactPerson: input.contactPerson ?? '',
+          consent: input.consent ?? true,
+        }),
+      });
+      const data = await parseApiResponse<{ record: QuotationRequestRecord }>(res);
       setState((prev) => ({
         ...prev,
-        quotationRequests: [record, ...prev.quotationRequests],
-        lastUpdatedAt: now,
+        quotationRequests: [data.record, ...prev.quotationRequests],
+        lastUpdatedAt: new Date().toISOString(),
       }));
-      return record;
+      return data.record;
     },
     []
   );
 
-  const updateQuotationStatus = useCallback((id: string, status: QuotationStatus) => {
-    setState((prev) => ({
-      ...prev,
-      quotationRequests: prev.quotationRequests.map((item) =>
-        item.id === id ? { ...item, status } : item
-      ),
-      lastUpdatedAt: new Date().toISOString(),
-    }));
-  }, []);
+  const updateQuotationStatus = useCallback(
+    async (id: string, status: QuotationStatus): Promise<void> => {
+      const res = await fetch('/api/admin/submissions', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'quotation', id, status }),
+      });
+      await parseApiResponse<{ ok: boolean }>(res);
+      setState((prev) => ({
+        ...prev,
+        quotationRequests: prev.quotationRequests.map((item) =>
+          item.id === id ? { ...item, status } : item
+        ),
+        lastUpdatedAt: new Date().toISOString(),
+      }));
+    },
+    []
+  );
 
   const submitJobApplication = useCallback(
-    (input: SubmitJobApplicationInput): JobApplicationRecord => {
-      const now = new Date().toISOString();
-      const record: JobApplicationRecord = {
-        ...input,
-        id: generateId('app'),
-        status: 'submitted',
-        submittedAt: now,
-        isDemoRedacted: true,
-      };
+    async (input: SubmitJobApplicationInput): Promise<JobApplicationRecord> => {
+      const res = await fetch('/api/public/applications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...input,
+          consent: input.consent ?? true,
+        }),
+      });
+      const data = await parseApiResponse<{ record: JobApplicationRecord }>(res);
       setState((prev) => ({
         ...prev,
-        jobApplications: [record, ...prev.jobApplications],
-        lastUpdatedAt: now,
+        jobApplications: [data.record, ...prev.jobApplications],
+        lastUpdatedAt: new Date().toISOString(),
       }));
-      return record;
+      return data.record;
     },
     []
   );
 
-  const updateApplicationStatus = useCallback((id: string, status: ApplicationStatus) => {
-    setState((prev) => ({
-      ...prev,
-      jobApplications: prev.jobApplications.map((item) =>
-        item.id === id ? { ...item, status } : item
-      ),
-      lastUpdatedAt: new Date().toISOString(),
-    }));
-  }, []);
+  const updateApplicationStatus = useCallback(
+    async (id: string, status: ApplicationStatus): Promise<void> => {
+      const res = await fetch('/api/admin/submissions', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'application', id, status }),
+      });
+      await parseApiResponse<{ ok: boolean }>(res);
+      setState((prev) => ({
+        ...prev,
+        jobApplications: prev.jobApplications.map((item) =>
+          item.id === id ? { ...item, status } : item
+        ),
+        lastUpdatedAt: new Date().toISOString(),
+      }));
+    },
+    []
+  );
 
   const submitContactEnquiry = useCallback(
-    (input: SubmitContactEnquiryInput): ContactEnquiryRecord => {
-      const now = new Date().toISOString();
-      const record: ContactEnquiryRecord = {
-        ...input,
-        id: generateId('enq'),
-        status: 'new',
-        submittedAt: now,
-      };
+    async (input: SubmitContactEnquiryInput): Promise<ContactEnquiryRecord> => {
+      const res = await fetch('/api/public/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ...input,
+          consent: input.consent ?? true,
+        }),
+      });
+      const data = await parseApiResponse<{ record: ContactEnquiryRecord }>(res);
       setState((prev) => ({
         ...prev,
-        contactEnquiries: [record, ...prev.contactEnquiries],
-        lastUpdatedAt: now,
+        contactEnquiries: [data.record, ...prev.contactEnquiries],
+        lastUpdatedAt: new Date().toISOString(),
       }));
-      return record;
+      return data.record;
     },
     []
   );
 
-  const updateEnquiryStatus = useCallback((id: string, status: EnquiryStatus) => {
-    setState((prev) => ({
-      ...prev,
-      contactEnquiries: prev.contactEnquiries.map((item) =>
-        item.id === id ? { ...item, status } : item
-      ),
-      lastUpdatedAt: new Date().toISOString(),
-    }));
-  }, []);
+  const updateEnquiryStatus = useCallback(
+    async (id: string, status: EnquiryStatus): Promise<void> => {
+      const res = await fetch('/api/admin/submissions', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'enquiry', id, status }),
+      });
+      await parseApiResponse<{ ok: boolean }>(res);
+      setState((prev) => ({
+        ...prev,
+        contactEnquiries: prev.contactEnquiries.map((item) =>
+          item.id === id ? { ...item, status } : item
+        ),
+        lastUpdatedAt: new Date().toISOString(),
+      }));
+    },
+    []
+  );
 
-  const resetDemoData = useCallback(() => {
-    const fresh = createInitialState();
-    setState(fresh);
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // Ignore storage errors
-    }
-  }, []);
+  const deleteSubmission = useCallback(
+    async (kind: SubmissionKind, id: string): Promise<void> => {
+      const res = await fetch('/api/admin/submissions', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind, id }),
+      });
+      await parseApiResponse<{ ok: boolean }>(res);
+      setState((prev) => ({
+        ...prev,
+        quotationRequests:
+          kind === 'quotation'
+            ? prev.quotationRequests.filter((item) => item.id !== id)
+            : prev.quotationRequests,
+        jobApplications:
+          kind === 'application'
+            ? prev.jobApplications.filter((item) => item.id !== id)
+            : prev.jobApplications,
+        contactEnquiries:
+          kind === 'enquiry'
+            ? prev.contactEnquiries.filter((item) => item.id !== id)
+            : prev.contactEnquiries,
+        lastUpdatedAt: new Date().toISOString(),
+      }));
+    },
+    []
+  );
 
   const publishedServices = useMemo(
     () => state.services.filter((service) => service.status === 'published'),
@@ -584,8 +867,18 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
       isHydrated,
       publishedServices,
       pendingServices,
+      adminUser,
+      staff,
+      isLoadingAdmin,
       setLocale,
       toggleLocale,
+      hydratePublicData,
+      refreshPublicData,
+      hydrateAdminData,
+      loadAdminOverview,
+      signOut,
+      addOrUpdateStaff,
+      removeStaff,
       addService,
       updateService,
       deleteService,
@@ -610,15 +903,25 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
       updateApplicationStatus,
       submitContactEnquiry,
       updateEnquiryStatus,
-      resetDemoData,
+      deleteSubmission,
     }),
     [
       state,
       isHydrated,
       publishedServices,
       pendingServices,
+      adminUser,
+      staff,
+      isLoadingAdmin,
       setLocale,
       toggleLocale,
+      hydratePublicData,
+      refreshPublicData,
+      hydrateAdminData,
+      loadAdminOverview,
+      signOut,
+      addOrUpdateStaff,
+      removeStaff,
       addService,
       updateService,
       deleteService,
@@ -643,7 +946,7 @@ export function DemoStoreProvider({ children }: { children: React.ReactNode }) {
       updateApplicationStatus,
       submitContactEnquiry,
       updateEnquiryStatus,
-      resetDemoData,
+      deleteSubmission,
     ]
   );
 

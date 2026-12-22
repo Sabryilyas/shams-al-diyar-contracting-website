@@ -1,17 +1,19 @@
 'use client';
 
 import React, { useState } from 'react';
-import { ExternalLink, Save, Share2 } from 'lucide-react';
+import { ExternalLink, Loader2, Save, Share2 } from 'lucide-react';
 import { ModuleHeader, SaveToast, StatusBadge } from '@/components/admin/AdminFormControls';
 import { useDemoStore } from '@/lib/demo-store';
 import type { SiteSettings } from '@/types';
 
 function SocialForm({
   initialLinks,
+  isSaving,
   onSave,
 }: {
   initialLinks: SiteSettings['socialLinks'];
-  onSave: (socialLinks: NonNullable<SiteSettings['socialLinks']>) => void;
+  isSaving: boolean;
+  onSave: (socialLinks: NonNullable<SiteSettings['socialLinks']>) => Promise<void>;
 }) {
   const [linkedin, setLinkedin] = useState(initialLinks?.linkedin ?? '');
   const [instagram, setInstagram] = useState(initialLinks?.instagram ?? '');
@@ -20,7 +22,7 @@ function SocialForm({
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    onSave({
+    void onSave({
       linkedin: linkedin.trim() || undefined,
       instagram: instagram.trim() || undefined,
       facebook: facebook.trim() || undefined,
@@ -105,10 +107,15 @@ function SocialForm({
       <div className="flex justify-end">
         <button
           type="submit"
-          className="inline-flex items-center gap-2 rounded-sm bg-[#082840] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#061B2C]"
+          disabled={isSaving}
+          className="inline-flex items-center gap-2 rounded-sm bg-[#082840] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#061B2C] disabled:opacity-60"
         >
-          <Save className="h-4 w-4 text-[#C49A35]" />
-          <span>Save Social Links</span>
+          {isSaving ? (
+            <Loader2 className="h-4 w-4 animate-spin text-[#C49A35]" />
+          ) : (
+            <Save className="h-4 w-4 text-[#C49A35]" />
+          )}
+          <span>{isSaving ? 'Saving...' : 'Save Social Links'}</span>
         </button>
       </div>
     </form>
@@ -117,7 +124,13 @@ function SocialForm({
 
 export function SocialModule() {
   const { state, isHydrated, updateSiteSettings } = useDemoStore();
-  const [toast, setToast] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [toast, setToast] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
+
+  const showToast = (message: string, tone: 'success' | 'error' = 'success') => {
+    setToast({ message, tone });
+    setTimeout(() => setToast(null), 4000);
+  };
 
   const links = state.siteSettings.socialLinks;
   const configuredCount = [
@@ -129,16 +142,28 @@ export function SocialModule() {
 
   const formKey = `${isHydrated ? 'hydrated' : 'init'}-${state.lastUpdatedAt}`;
 
-  const handleSave = (socialLinks: NonNullable<SiteSettings['socialLinks']>) => {
-    updateSiteSettings({ socialLinks });
-    setToast('Social media profile URLs updated in DemoStore.');
-    setTimeout(() => setToast(null), 4000);
+  const handleSave = async (socialLinks: NonNullable<SiteSettings['socialLinks']>) => {
+    setIsSaving(true);
+    try {
+      await updateSiteSettings({ socialLinks });
+      showToast('Social media profile URLs updated in PostgreSQL.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to save social links.', 'error');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  const handleClearAll = () => {
-    updateSiteSettings({ socialLinks: {} });
-    setToast('Cleared all social media links (public pages show "To be confirmed by management").');
-    setTimeout(() => setToast(null), 4000);
+  const handleClearAll = async () => {
+    setIsSaving(true);
+    try {
+      await updateSiteSettings({ socialLinks: {} });
+      showToast('Cleared all social media links (public pages show "To be confirmed by management").');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to clear social links.', 'error');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -156,8 +181,9 @@ export function SocialModule() {
           configuredCount > 0 ? (
             <button
               type="button"
-              onClick={handleClearAll}
-              className="rounded-sm border border-[#DCE2E8] bg-white px-3 py-2 text-xs font-semibold text-[#082840] hover:border-[#082840]"
+              disabled={isSaving}
+              onClick={() => void handleClearAll()}
+              className="rounded-sm border border-[#DCE2E8] bg-white px-3 py-2 text-xs font-semibold text-[#082840] hover:border-[#082840] disabled:opacity-60"
             >
               Clear All Links
             </button>
@@ -165,9 +191,9 @@ export function SocialModule() {
         }
       />
 
-      <SaveToast message={toast} />
+      <SaveToast message={toast?.message ?? null} tone={toast?.tone ?? 'success'} />
 
-      <SocialForm key={formKey} initialLinks={links} onSave={handleSave} />
+      <SocialForm key={formKey} initialLinks={links} isSaving={isSaving} onSave={handleSave} />
     </div>
   );
 }

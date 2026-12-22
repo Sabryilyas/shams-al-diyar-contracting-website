@@ -1,13 +1,13 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { AlertCircle, ArrowRight, CheckCircle2, ExternalLink, Globe } from 'lucide-react';
+import { AlertCircle, ArrowRight, CheckCircle2, ExternalLink, Globe, Loader2 } from 'lucide-react';
 import type { AdminModuleId } from '@/components/admin/admin-types';
-import { ModuleHeader, StatusBadge } from '@/components/admin/AdminFormControls';
+import { ModuleHeader, SaveToast, StatusBadge } from '@/components/admin/AdminFormControls';
 import { getDictionary } from '@/i18n/use-dictionary';
 import { useDemoStore } from '@/lib/demo-store';
-import type { LocalizedText } from '@/types';
+import type { Locale, LocalizedText } from '@/types';
 
 interface CompletenessRow {
   entity: string;
@@ -31,7 +31,26 @@ export function LanguageModule({
   onNavigate: (moduleId: AdminModuleId) => void;
 }) {
   const { state, setLocale, updateSiteSettings } = useDemoStore();
+  const [isSavingDefault, setIsSavingDefault] = useState(false);
+  const [toast, setToast] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
   const activeDict = getDictionary(state.locale);
+
+  const showToast = (message: string, tone: 'success' | 'error' = 'success') => {
+    setToast({ message, tone });
+    setTimeout(() => setToast(null), 4000);
+  };
+
+  const handleSetDefaultLocale = async (loc: Locale) => {
+    setIsSavingDefault(true);
+    try {
+      await updateSiteSettings({ defaultLocale: loc });
+      showToast(`Default initial website language updated to ${loc === 'en' ? 'English' : 'Arabic'}.`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to update default language.', 'error');
+    } finally {
+      setIsSavingDefault(false);
+    }
+  };
 
   const buildCompletenessAudit = (): CompletenessRow[] => {
     // 1. Services
@@ -144,7 +163,10 @@ export function LanguageModule({
       if (f.ar) cfgAr += 1;
       else cfgMissing.push(`${name} (AR)`);
     }
-    if (state.siteSettings.workingHours) {
+    if (
+      state.siteSettings.workingHours &&
+      (state.siteSettings.workingHours.en?.trim() || state.siteSettings.workingHours.ar?.trim())
+    ) {
       cfgTotal += 1;
       const wh = isFilled(state.siteSettings.workingHours);
       if (wh.en) cfgEn += 1;
@@ -220,6 +242,8 @@ export function LanguageModule({
         }
       />
 
+      <SaveToast message={toast?.message ?? null} tone={toast?.tone ?? 'success'} />
+
       {/* Active Locale Switcher & Default Language */}
       <section className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="rounded-sm border border-[#DCE2E8] bg-white p-5">
@@ -228,7 +252,7 @@ export function LanguageModule({
             <h2 className="text-base font-bold">Live Locale Preview Switcher</h2>
           </div>
           <p className="mt-1 text-xs text-[#485563]">
-            Updates the DemoStore locale immediately and previews translated UI copy below.
+            Switches the preview locale immediately and renders live translated UI copy below.
           </p>
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -267,13 +291,14 @@ export function LanguageModule({
             <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[#082840]">
               Default Initial Locale
             </label>
-            <div className="flex gap-2">
+            <div className="flex items-center gap-2">
               {(['en', 'ar'] as const).map((loc) => (
                 <button
                   key={loc}
                   type="button"
-                  onClick={() => updateSiteSettings({ defaultLocale: loc })}
-                  className={`rounded-sm border px-3 py-1.5 text-xs font-semibold ${
+                  disabled={isSavingDefault}
+                  onClick={() => void handleSetDefaultLocale(loc)}
+                  className={`rounded-sm border px-3 py-1.5 text-xs font-semibold disabled:opacity-60 ${
                     state.siteSettings.defaultLocale === loc
                       ? 'border-[#C49A35] bg-[#C49A35]/15 text-[#082840]'
                       : 'border-[#DCE2E8] bg-white text-[#485563]'
@@ -282,6 +307,7 @@ export function LanguageModule({
                   {loc === 'en' ? 'English Default' : 'Arabic Default'}
                 </button>
               ))}
+              {isSavingDefault ? <Loader2 className="h-4 w-4 animate-spin text-[#082840]" /> : null}
             </div>
           </div>
         </div>
@@ -318,7 +344,7 @@ export function LanguageModule({
         <div className="border-b border-[#DCE2E8] px-5 py-4">
           <h2 className="text-base font-bold text-[#082840]">Bilingual Completeness Audit</h2>
           <p className="text-xs text-[#485563]">
-            Checks live DemoStore entities for complete English (EN) and Arabic (AR) copy.
+            Checks live PostgreSQL CMS entities for complete English (EN) and Arabic (AR) copy.
           </p>
         </div>
 

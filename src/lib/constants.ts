@@ -11,10 +11,9 @@ import type {
 
 /**
  * Global runtime mode flag.
- * While `true`, forms and admin actions operate safely in browser demo mode
- * using non-sensitive localStorage persistence and typed integration contracts.
+ * Set to `false` for production PostgreSQL + Supabase Auth persistence.
  */
-export const DEMO_MODE = true;
+export const DEMO_MODE = false;
 
 export const BRAND_COLORS = {
   primaryNavy: '#082840',
@@ -80,7 +79,7 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   foundedSriLankaYear: COMPANY_FACTS.sriLankaRootsYear,
   establishedQatarYear: COMPANY_FACTS.qatarEstablishedYear,
   ownerName: COMPANY_FACTS.ownerName,
-  showDemoBanner: true,
+  showDemoBanner: false,
   defaultLocale: 'en',
   workingHours: undefined,
   socialLinks: {},

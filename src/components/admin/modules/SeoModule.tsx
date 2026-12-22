@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { RotateCcw, Save, Search } from 'lucide-react';
+import { Loader2, RotateCcw, Save, Search } from 'lucide-react';
 import {
   BilingualInputPair,
   ImagePickerField,
@@ -14,10 +14,12 @@ import type { SeoSettings } from '@/types';
 
 function SeoForm({
   initialSeo,
+  isSaving,
   onSave,
 }: {
   initialSeo: SeoSettings;
-  onSave: (updates: Partial<SeoSettings>) => void;
+  isSaving: boolean;
+  onSave: (updates: Partial<SeoSettings>) => Promise<void>;
 }) {
   const [titleEn, setTitleEn] = useState(initialSeo.defaultTitle.en);
   const [titleAr, setTitleAr] = useState(initialSeo.defaultTitle.ar);
@@ -31,7 +33,7 @@ function SeoForm({
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    onSave({
+    void onSave({
       defaultTitle: { en: titleEn.trim(), ar: titleAr.trim() },
       defaultDescription: { en: descEn.trim(), ar: descAr.trim() },
       titleTemplate: titleTemplate.trim(),
@@ -156,10 +158,15 @@ function SeoForm({
       <div className="flex justify-end">
         <button
           type="submit"
-          className="inline-flex items-center gap-2 rounded-sm bg-[#082840] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#061B2C]"
+          disabled={isSaving}
+          className="inline-flex items-center gap-2 rounded-sm bg-[#082840] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#061B2C] disabled:opacity-60"
         >
-          <Save className="h-4 w-4 text-[#C49A35]" />
-          <span>Save SEO Settings</span>
+          {isSaving ? (
+            <Loader2 className="h-4 w-4 animate-spin text-[#C49A35]" />
+          ) : (
+            <Save className="h-4 w-4 text-[#C49A35]" />
+          )}
+          <span>{isSaving ? 'Saving...' : 'Save SEO Settings'}</span>
         </button>
       </div>
     </form>
@@ -168,20 +175,38 @@ function SeoForm({
 
 export function SeoModule() {
   const { state, isHydrated, updateSeoSettings } = useDemoStore();
-  const [toast, setToast] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [toast, setToast] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
 
-  const formKey = `${isHydrated ? 'hydrated' : 'init'}-${state.lastUpdatedAt}`;
-
-  const handleSave = (updates: Partial<SeoSettings>) => {
-    updateSeoSettings(updates);
-    setToast('SEO settings updated in DemoStore.');
+  const showToast = (message: string, tone: 'success' | 'error' = 'success') => {
+    setToast({ message, tone });
     setTimeout(() => setToast(null), 4000);
   };
 
-  const handleReset = () => {
-    updateSeoSettings(DEFAULT_SEO_SETTINGS);
-    setToast('Restored default SEO settings.');
-    setTimeout(() => setToast(null), 4000);
+  const formKey = `${isHydrated ? 'hydrated' : 'init'}-${state.lastUpdatedAt}`;
+
+  const handleSave = async (updates: Partial<SeoSettings>) => {
+    setIsSaving(true);
+    try {
+      await updateSeoSettings(updates);
+      showToast('SEO settings updated in PostgreSQL.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to save SEO settings.', 'error');
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  const handleReset = async () => {
+    setIsSaving(true);
+    try {
+      await updateSeoSettings(DEFAULT_SEO_SETTINGS);
+      showToast('Restored default SEO settings.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to restore SEO defaults.', 'error');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -192,8 +217,9 @@ export function SeoModule() {
         actions={
           <button
             type="button"
-            onClick={handleReset}
-            className="inline-flex items-center gap-1.5 rounded-sm border border-[#DCE2E8] bg-white px-3 py-2 text-xs font-semibold text-[#082840] hover:border-[#082840]"
+            disabled={isSaving}
+            onClick={() => void handleReset()}
+            className="inline-flex items-center gap-1.5 rounded-sm border border-[#DCE2E8] bg-white px-3 py-2 text-xs font-semibold text-[#082840] hover:border-[#082840] disabled:opacity-60"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Restore SEO Defaults</span>
@@ -201,9 +227,14 @@ export function SeoModule() {
         }
       />
 
-      <SaveToast message={toast} />
+      <SaveToast message={toast?.message ?? null} tone={toast?.tone ?? 'success'} />
 
-      <SeoForm key={formKey} initialSeo={state.seoSettings} onSave={handleSave} />
+      <SeoForm
+        key={formKey}
+        initialSeo={state.seoSettings}
+        isSaving={isSaving}
+        onSave={handleSave}
+      />
     </div>
   );
 }

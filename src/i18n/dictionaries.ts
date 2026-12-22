@@ -620,7 +620,7 @@ export const EN_DICTIONARY: Dictionary = {
     publishedBadge: 'Confirmed Scope',
     pendingApprovalBadge: 'Pending Management Approval',
     demoBanner:
-      'Demonstration Preview — Submissions are stored locally in your browser without sending external emails or storing raw CV files.',
+      'All submissions and attachments are securely recorded in our system for direct review by our Doha team.',
     toBeConfirmed: 'To be confirmed by management',
     dohaQatar: 'Doha, Qatar',
     optional: 'Optional',
@@ -820,10 +820,10 @@ export const EN_DICTIONARY: Dictionary = {
       legalTitle: 'Governance & Legal',
       privacyPolicy: 'Privacy Policy',
       termsOfUse: 'Terms of Use',
-      adminPreview: 'Admin Dashboard Preview',
+      adminPreview: 'Staff Portal',
       copyright: 'Shams Al Diyar Contracting. All rights reserved.',
       demoNote:
-        'Frontend Demonstration Mode — Forms and admin updates run locally in your browser without external backend persistence.',
+        'Shams Al Diyar Contracting — Doha, Qatar. Enquiries, quotation requests, and career applications are securely recorded in our system for team review.',
     },
   },
   about: {
@@ -1002,7 +1002,7 @@ export const EN_DICTIONARY: Dictionary = {
     emptyState: {
       title: 'No Published Projects Yet',
       description:
-        'Following our strict accuracy policy, we publish only verified, management-approved projects with authentic site photography. As our Doha engagements are documented and approved, they will appear here—or can be previewed via the Admin Dashboard.',
+        'Following our strict accuracy policy, we publish only verified, management-approved projects with authentic site photography. As our Doha engagements are documented and approved, they will appear here.',
       primaryCta: 'Request a Consultation',
       secondaryCta: 'Browse Our 12 Services',
     },
@@ -1183,7 +1183,7 @@ export const EN_DICTIONARY: Dictionary = {
         'Complete the form below to submit your details for current openings or future opportunities.',
       privacyTitle: 'Recruitment Privacy Notice',
       privacyText:
-        'Your application information and CV are collected strictly for recruitment evaluation by Shams Al Diyar Contracting. In this browser demonstration mode, raw CV files and full personal contact details are NOT saved to browser storage or transmitted externally.',
+        'Your application information and uploaded CV are stored securely in our private database strictly for recruitment evaluation by Shams Al Diyar Contracting.',
       fields: {
         applicantName: 'Full Name',
         applicantNamePlaceholder: 'Enter your full name',
@@ -1215,9 +1215,9 @@ export const EN_DICTIONARY: Dictionary = {
       cvRemove: 'Remove file',
       submitButton: 'Submit Application',
       submittingButton: 'Submitting Application...',
-      successTitle: 'Application Recorded (Demo Mode)',
+      successTitle: 'Application Submitted Successfully',
       successBody:
-        'Your application has been recorded locally in this browser demonstration. In Demo Mode, your CV file is not persisted to disk and no external email has been sent.',
+        'Thank you for applying. Our HR team has received your application and CV in our system and will review your profile shortly. Please keep your Application Reference ID for follow-up.',
       submitAnother: 'Submit Another Application',
       errorBanner: 'Please review the highlighted fields before submitting.',
     },
@@ -1281,10 +1281,10 @@ export const EN_DICTIONARY: Dictionary = {
       removeFile: 'Remove',
       submitButton: 'Submit Quotation Request',
       submittingButton: 'Submitting Request...',
-      successTitle: 'Quotation Request Saved in Browser Demo Mode',
+      successTitle: 'Quotation Request Submitted Successfully',
       successBody:
-        'Thank you. Your quotation request has been saved locally in this browser demonstration for preview in the Admin Dashboard. No external email or backend submission has been sent—please call or WhatsApp +974 7064 9127 for immediate live assistance.',
-      referenceLabel: 'Demo Reference Code',
+        'Thank you. Our team has received your quotation request and attachments in our system and will review your scope shortly. For urgent site assistance, please call or WhatsApp +974 7064 9127 with your reference code.',
+      referenceLabel: 'Reference Code',
       submitAnother: 'Submit Another Request',
       errorBanner: 'Please review the highlighted fields before submitting.',
     },
@@ -1344,9 +1344,9 @@ export const EN_DICTIONARY: Dictionary = {
       },
       submitButton: 'Send Message',
       submittingButton: 'Sending...',
-      successTitle: 'Enquiry Saved in Browser Demo Mode',
+      successTitle: 'Enquiry Submitted Successfully',
       successBody:
-        'Your enquiry has been recorded locally in this browser demonstration and can be viewed in the Admin Dashboard preview. No external email has been sent—for direct contact, please call +974 7064 9127 or email shamsaldiyar2026@gmail.com.',
+        'Thank you for reaching out. Our team has received your enquiry in our system and will respond shortly via your preferred contact channel. For immediate assistance, please call +974 7064 9127 or email shamsaldiyar2026@gmail.com.',
       sendAnother: 'Send Another Message',
       errorBanner: 'Please review the highlighted fields before sending.',
     },
@@ -1365,8 +1365,8 @@ export const EN_DICTIONARY: Dictionary = {
           body: 'When you submit a quotation enquiry, contact message, or career application, Shams Al Diyar Contracting collects the contact, project, or qualification details you voluntarily provide so we can respond to your request.',
         },
         {
-          heading: '2. Browser Demonstration Mode Notice',
-          body: 'In the current frontend demonstration environment, form submissions are stored locally in your browser for preview purposes. Raw CV files and full private contact identifiers are not persisted to browser storage or transmitted to external servers.',
+          heading: '2. Data Storage & Protection',
+          body: 'Submitted enquiries, quotation requests, attachments, and job applications are stored securely in our private database and restricted to authorized Shams Al Diyar Contracting staff for review and follow-up.',
         },
         {
           heading: '3. How Information Is Used',
@@ -1453,7 +1453,7 @@ export const AR_DICTIONARY: Dictionary = {
     publishedBadge: 'نطاق عمل معتمد',
     pendingApprovalBadge: 'بانتظار اعتماد الإدارة',
     demoBanner:
-      'وضع العرض التجريبي — يتم حفظ البيانات محلياً في المتصفح فقط دون إرسال بريد إلكتروني خارجي أو تخزين ملفات السيرة الذاتية.',
+      'يتم حفظ جميع الطلبات والمرفقات بأمان في نظامنا لتتم مراجعتها مباشرة من قِبل فريقنا في الدوحة.',
     toBeConfirmed: 'سيتم تأكيده من قبل الإدارة',
     dohaQatar: 'الدوحة، قطر',
     optional: 'اختياري',
@@ -1653,10 +1653,10 @@ export const AR_DICTIONARY: Dictionary = {
       legalTitle: 'الشؤون القانونية',
       privacyPolicy: 'سياسة الخصوصية',
       termsOfUse: 'شروط الاستخدام',
-      adminPreview: 'معاينة لوحة التحكم',
+      adminPreview: 'بوابة الإدارة والموظفين',
       copyright: 'شمس الديار للمقاولات. جميع الحقوق محفوظة.',
       demoNote:
-        'وضع العرض التجريبي للواجهة — يتم حفظ النماذج والتعديلات محلياً في المتصفح دون خادم خلفي.',
+        'شمس الديار للمقاولات — الدوحة، قطر. تُحفظ الاستفسارات وطلبات التسعير والتوظيف بأمان في نظامنا لمراجعتها من قِبل فريقنا.',
     },
   },
   about: {
@@ -1835,7 +1835,7 @@ export const AR_DICTIONARY: Dictionary = {
     emptyState: {
       title: 'لا توجد مشاريع منشورة بعد',
       description:
-        'التزاماً بسياسة الدقة الكاملة، لا ننشر إلا المشاريع الحقيقية المعتمدة من الإدارة مع صورها الفعلية. عند توثيق واعتماد مشاريعنا في الدوحة ستظهر هنا — ويمكن معاينة إضافتها عبر لوحة التحكم التجريبية.',
+        'التزاماً بسياسة الدقة الكاملة، لا ننشر إلا المشاريع الحقيقية المعتمدة من الإدارة مع صورها الفعلية. عند توثيق واعتماد مشاريعنا في الدوحة ستظهر هنا.',
       primaryCta: 'اطلب استشارة لمشروعك',
       secondaryCta: 'تصفح خدماتنا الاثنتي عشرة',
     },
@@ -2016,7 +2016,7 @@ export const AR_DICTIONARY: Dictionary = {
         'املأ البيانات التالية للتقديم على الوظائف المعلنة أو لتسجيل سيرتك الذاتية للفرص المستقبلية.',
       privacyTitle: 'إشعار خصوصية التوظيف',
       privacyText:
-        'تُجمع بيانات التقديم والسيرة الذاتية حصراً لغرض التقييم الوظيفي لدى شمس الديار للمقاولات. في وضع العرض التجريبي بالمتصفح حالياً، لا يتم حفظ ملف السيرة الذاتية أو البيانات الشخصية الحساسة على القرص ولا إرسالها خارجياً.',
+        'تُحفظ بيانات التقديم والسيرة الذاتية المرفوعة بأمان في قاعدة بياناتنا الخاصة حصراً لغرض التقييم الوظيفي لدى شمس الديار للمقاولات.',
       fields: {
         applicantName: 'الاسم الكامل',
         applicantNamePlaceholder: 'أدخل اسمك الكامل',
@@ -2048,9 +2048,9 @@ export const AR_DICTIONARY: Dictionary = {
       cvRemove: 'إزالة الملف',
       submitButton: 'إرسال الطلب',
       submittingButton: 'جارٍ إرسال الطلب...',
-      successTitle: 'تم تسجيل الطلب (وضع العرض التجريبي)',
+      successTitle: 'تم إرسال طلب التوظيف بنجاح',
       successBody:
-        'تم تسجيل طلبك محلياً في وضع العرض التجريبي بالمتصفح. لا يتم تخزين ملف السيرة الذاتية فعلياً ولا إرسال بريد إلكتروني خارجي في هذا الوضع.',
+        'شكراً لتقديمك. استلم فريق الموارد البشرية طلبك وسيرتك الذاتية في نظامنا وسيتم مراجعة ملفك قريباً. يرجى الاحتفاظ برقم الطلب المرجعي للمتابعة.',
       submitAnother: 'تقديم طلب آخر',
       errorBanner: 'يرجى مراجعة الحقول الموضحة قبل الإرسال.',
     },
@@ -2113,10 +2113,10 @@ export const AR_DICTIONARY: Dictionary = {
       removeFile: 'حذف',
       submitButton: 'إرسال طلب التسعير',
       submittingButton: 'جارٍ إرسال الطلب...',
-      successTitle: 'تم حفظ طلب عرض السعر في الوضع التجريبي',
+      successTitle: 'تم إرسال طلب عرض السعر بنجاح',
       successBody:
-        'شكراً لتواصلك. تم حفظ طلبك محلياً في وضع العرض التجريبي لمعاينته في لوحة التحكم. لم يتم إرسال بريد إلكتروني فعلي — للتواصل الفوري يرجى الاتصال أو مراسلتنا عبر واتساب على ‎+974 7064 9127.',
-      referenceLabel: 'الرقم المرجعي التجريبي',
+        'شكراً لتواصلك. استلم فريقنا طلب التسعير والمرفقات في نظامنا وسيقوم بمراجعة نطاق المشروع قريباً. للمساعدة الفورية يرجى الاتصال أو مراسلتنا عبر واتساب على ‎+974 7064 9127 مع ذكر الرقم المرجعي.',
+      referenceLabel: 'الرقم المرجعي',
       submitAnother: 'إرسال طلب آخر',
       errorBanner: 'يرجى مراجعة الحقول الموضحة قبل الإرسال.',
     },
@@ -2176,9 +2176,9 @@ export const AR_DICTIONARY: Dictionary = {
       },
       submitButton: 'إرسال الرسالة',
       submittingButton: 'جارٍ الإرسال...',
-      successTitle: 'تم حفظ الاستفسار في الوضع التجريبي',
+      successTitle: 'تم إرسال الاستفسار بنجاح',
       successBody:
-        'تم تسجيل رسالتك محلياً في وضع العرض التجريبي بالمتصفح ويمكن استعراضها في لوحة التحكم. لم يتم إرسال بريد إلكتروني فعلي — للتواصل المباشر اتصل على ‎+974 7064 9127 أو راسل shamsaldiyar2026@gmail.com.',
+        'شكراً لتواصلك معنا. استلم فريقنا رسالتك في نظامنا وسيرد عليك قريباً عبر وسيلة التواصل المفضلة لديك. للمساعدة الفورية يرجى الاتصال على ‎+974 7064 9127 أو مراسلة shamsaldiyar2026@gmail.com.',
       sendAnother: 'إرسال رسالة أخرى',
       errorBanner: 'يرجى مراجعة الحقول الموضحة قبل الإرسال.',
     },
@@ -2197,8 +2197,8 @@ export const AR_DICTIONARY: Dictionary = {
           body: 'عند إرسال طلب عرض سعر أو استفسار أو طلب توظيف، تجمع شمس الديار للمقاولات بيانات التواصل وتفاصيل المشروع أو المؤهلات التي تقدمها طواعية للتمكن من الرد على طلبك.',
         },
         {
-          heading: '2. إشعار وضع العرض التجريبي',
-          body: 'في بيئة العرض التجريبي الحالية للواجهة، تُحفظ الطلبات محلياً في متصفحك لأغراض المعاينة فقط، ولا يتم تخزين ملفات السيرة الذاتية أو البيانات الخاصة الحساسة على القرص أو إرسالها لخوادم خارجية.',
+          heading: '2. حفظ البيانات وحمايتها',
+          body: 'تُحفظ الاستفسارات وطلبات عروض الأسعار والمرفقات وطلبات التوظيف بأمان في قاعدة بياناتنا الخاصة، ويقتصر الاطلاع عليها على الموظفين المصرح لهم في شمس الديار للمقاولات لغرض المراجعة والمتابعة.',
         },
         {
           heading: '3. الغرض من الاستخدام',

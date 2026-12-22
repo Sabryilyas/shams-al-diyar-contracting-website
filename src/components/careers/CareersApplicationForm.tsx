@@ -8,7 +8,8 @@ import { FileUploader } from '@/components/shared/FileUploader';
 import { CAREER_ROLE_CATEGORIES } from '@/data/corporate-content';
 import { getDictionary, getLocalizedText } from '@/i18n/use-dictionary';
 import { useDemoStore } from '@/lib/demo-store';
-import type { JobApplicationRecord, Locale } from '@/types';
+import { uploadFileToServer } from '@/lib/upload-client';
+import type { AttachmentMeta, JobApplicationRecord, Locale } from '@/types';
 import {
   CV_ACCEPTED_EXTENSIONS,
   createCareerApplicationSchema,
@@ -37,6 +38,7 @@ export function CareersApplicationForm({
 
   const schema = useMemo(() => createCareerApplicationSchema(locale), [locale]);
   const [cvFiles, setCvFiles] = useState<File[]>([]);
+  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
   const [submittedRecord, setSubmittedRecord] = useState<JobApplicationRecord | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -78,21 +80,25 @@ export function CareersApplicationForm({
 
   const onSubmit = async (values: CareerApplicationFormValues) => {
     setSubmitError(null);
+    setUploadStatus(null);
     try {
       const cv = cvFiles[0];
+      let uploadedCv: AttachmentMeta | undefined;
+
       if (cv) {
         const validation = validateCvFile(cv, locale);
         if (!validation.valid) {
           setSubmitError(validation.error ?? dict.validation.cvInvalidType);
           return;
         }
+        setUploadStatus(
+          locale === 'ar' ? 'جارٍ رفع السيرة الذاتية...' : 'Uploading CV document...'
+        );
+        uploadedCv = await uploadFileToServer(cv, 'cv');
+        setUploadStatus(null);
       }
 
-      // Brief simulated processing state for clear UI feedback
-      await new Promise((resolve) => setTimeout(resolve, 250));
-
-      // IMPORTANT: Never persist raw CV bytes; only store metadata in DemoStore
-      const record = submitJobApplication({
+      const record = await submitJobApplication({
         vacancyId: values.vacancyId || undefined,
         vacancyTitle: values.vacancyTitle,
         applicantName: values.applicantName,
@@ -105,9 +111,11 @@ export function CareersApplicationForm({
         currentLocation: values.currentLocation,
         qualifications: values.qualifications || undefined,
         coverNote: values.coverNote || undefined,
-        cvFileName: cv?.name,
-        cvFileSizeBytes: cv?.size,
-        cvMimeType: cv?.type || undefined,
+        cvAttachmentId: uploadedCv?.id,
+        cvFileName: uploadedCv?.name ?? cv?.name,
+        cvFileSizeBytes: uploadedCv?.sizeBytes ?? cv?.size,
+        cvMimeType: uploadedCv?.mimeType ?? (cv?.type || undefined),
+        consent: values.consent,
       });
 
       setSubmittedRecord(record);
@@ -127,8 +135,9 @@ export function CareersApplicationForm({
         coverNote: '',
         consent: false,
       });
-    } catch {
-      setSubmitError(t.errorBanner);
+    } catch (err) {
+      setUploadStatus(null);
+      setSubmitError(err instanceof Error && err.message ? err.message : t.errorBanner);
     }
   };
 
@@ -145,7 +154,7 @@ export function CareersApplicationForm({
           </div>
           <div className="min-w-0 flex-1">
             <span className="inline-block border border-[#C49A35]/50 bg-[#C49A35]/10 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-[#082840]">
-              {locale === 'ar' ? 'وضع العرض التجريبي' : 'Demo Mode'}
+              {locale === 'ar' ? 'تم الاستلام في النظام' : 'Application Received'}
             </span>
             <h3 className="mt-2 text-xl font-bold text-[#082840]">{t.successTitle}</h3>
             <p className="mt-2 text-sm leading-relaxed text-[#485563]">{t.successBody}</p>
@@ -159,14 +168,14 @@ export function CareersApplicationForm({
               </div>
               <div>
                 <dt className="font-semibold text-[#485563]">
-                  {locale === 'ar' ? 'معرّف الطلب التجريبي' : 'Demo Application ID'}
+                  {locale === 'ar' ? 'الرقم المرجعي للطلب' : 'Application Reference ID'}
                 </dt>
                 <dd className="mt-0.5 font-mono font-bold text-[#082840]">{submittedRecord.id}</dd>
               </div>
               {submittedRecord.cvFileName ? (
                 <div className="sm:col-span-2">
                   <dt className="font-semibold text-[#485563]">
-                    {locale === 'ar' ? 'ملف السيرة الذاتية (بيانات وصفية فقط)' : 'CV Metadata (Not Persisted as Binary)'}
+                    {locale === 'ar' ? 'ملف السيرة الذاتية المرفق' : 'Uploaded CV Document'}
                   </dt>
                   <dd className="mt-0.5 font-medium text-[#082840]">
                     {submittedRecord.cvFileName}
@@ -430,6 +439,7 @@ export function CareersApplicationForm({
             title={t.cvDropzoneTitle}
             hint={t.cvDropzoneHint}
             removeLabel={t.cvRemove}
+            disabled={isSubmitting}
           />
         </div>
 
@@ -451,14 +461,14 @@ export function CareersApplicationForm({
       </div>
 
       <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[#DCE2E8] pt-6">
-        <p className="text-xs text-[#485563]">{dict.common.demoBanner}</p>
+        <p className="text-xs text-[#485563]">{uploadStatus || dict.common.demoBanner}</p>
         <button
           type="submit"
           disabled={isSubmitting}
           className="inline-flex items-center justify-center gap-2 bg-[#082840] px-7 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#061B2C] disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Send aria-hidden="true" className="h-4 w-4 text-[#C49A35]" />
-          <span>{isSubmitting ? t.submittingButton : t.submitButton}</span>
+          <span>{isSubmitting ? uploadStatus || t.submittingButton : t.submitButton}</span>
         </button>
       </div>
     </form>

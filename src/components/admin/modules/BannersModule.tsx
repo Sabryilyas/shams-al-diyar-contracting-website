@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import {
   Edit3,
+  Loader2,
   Megaphone,
   Plus,
   ToggleLeft,
@@ -67,10 +68,12 @@ export function BannersModule() {
   const { state, addBanner, updateBanner, deleteBanner } = useDemoStore();
   const [editingId, setEditingId] = useState<string | 'new' | null>(null);
   const [form, setForm] = useState<BannerFormState>(emptyBannerForm);
-  const [toast, setToast] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
 
-  const showToast = (msg: string) => {
-    setToast(msg);
+  const showToast = (message: string, tone: 'success' | 'error' = 'success') => {
+    setToast({ message, tone });
     setTimeout(() => setToast(null), 4000);
   };
 
@@ -84,7 +87,7 @@ export function BannersModule() {
     setEditingId(banner.id);
   };
 
-  const handleSubmit = (event: React.FormEvent) => {
+  const handleSubmit = async (event: React.FormEvent) => {
     event.preventDefault();
     const payload: Omit<BannerItem, 'id'> = {
       placement: form.placement,
@@ -102,25 +105,46 @@ export function BannersModule() {
       active: form.active,
     };
 
-    if (editingId === 'new') {
-      addBanner(payload);
-      showToast(`Created banner "${payload.title.en}".`);
-    } else if (editingId) {
-      updateBanner(editingId, payload);
-      showToast(`Updated banner "${payload.title.en}".`);
+    setIsSaving(true);
+    try {
+      if (editingId === 'new') {
+        await addBanner(payload);
+        showToast(`Created banner "${payload.title.en}".`);
+      } else if (editingId) {
+        await updateBanner(editingId, payload);
+        showToast(`Updated banner "${payload.title.en}".`);
+      }
+      setEditingId(null);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to save banner.', 'error');
+    } finally {
+      setIsSaving(false);
     }
-    setEditingId(null);
   };
 
-  const handleToggleActive = (banner: BannerItem) => {
-    updateBanner(banner.id, { active: !banner.active });
-    showToast(`Banner "${banner.title.en}" ${!banner.active ? 'activated' : 'paused'}.`);
+  const handleToggleActive = async (banner: BannerItem) => {
+    setBusyId(banner.id);
+    try {
+      await updateBanner(banner.id, { active: !banner.active });
+      showToast(`Banner "${banner.title.en}" ${!banner.active ? 'activated' : 'paused'}.`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to update banner.', 'error');
+    } finally {
+      setBusyId(null);
+    }
   };
 
-  const handleDelete = (banner: BannerItem) => {
-    deleteBanner(banner.id);
-    if (editingId === banner.id) setEditingId(null);
-    showToast(`Deleted banner "${banner.title.en}".`);
+  const handleDelete = async (banner: BannerItem) => {
+    setBusyId(banner.id);
+    try {
+      await deleteBanner(banner.id);
+      if (editingId === banner.id) setEditingId(null);
+      showToast(`Deleted banner "${banner.title.en}".`);
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to delete banner.', 'error');
+    } finally {
+      setBusyId(null);
+    }
   };
 
   const activeCount = state.banners.filter((b) => b.active).length;
@@ -143,11 +167,11 @@ export function BannersModule() {
         }
       />
 
-      <SaveToast message={toast} />
+      <SaveToast message={toast?.message ?? null} tone={toast?.tone ?? 'success'} />
 
       {editingId ? (
         <form
-          onSubmit={handleSubmit}
+          onSubmit={(e) => void handleSubmit(e)}
           className="mb-6 rounded-sm border-2 border-[#082840] bg-white p-5 shadow-sm sm:p-6"
         >
           <div className="mb-4 flex items-center justify-between border-b border-[#DCE2E8] pb-3">
@@ -258,6 +282,7 @@ export function BannersModule() {
             <div className="flex justify-end gap-2.5">
               <button
                 type="button"
+                disabled={isSaving}
                 onClick={() => setEditingId(null)}
                 className="rounded-sm border border-[#DCE2E8] bg-white px-4 py-2 text-xs font-semibold text-[#485563]"
               >
@@ -265,9 +290,17 @@ export function BannersModule() {
               </button>
               <button
                 type="submit"
-                className="rounded-sm bg-[#082840] px-5 py-2 text-xs font-semibold text-white hover:bg-[#061B2C]"
+                disabled={isSaving}
+                className="inline-flex items-center gap-2 rounded-sm bg-[#082840] px-5 py-2 text-xs font-semibold text-white hover:bg-[#061B2C] disabled:opacity-60"
               >
-                {editingId === 'new' ? 'Publish Banner' : 'Save Banner'}
+                {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : null}
+                <span>
+                  {isSaving
+                    ? 'Saving...'
+                    : editingId === 'new'
+                      ? 'Publish Banner'
+                      : 'Save Banner'}
+                </span>
               </button>
             </div>
           </div>
@@ -292,66 +325,74 @@ export function BannersModule() {
         />
       ) : (
         <div className="space-y-3">
-          {state.banners.map((banner) => (
-            <article
-              key={banner.id}
-              className="flex flex-col justify-between gap-4 rounded-sm border border-[#DCE2E8] bg-white p-4 sm:flex-row sm:items-center"
-            >
-              <div className="min-w-0 space-y-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <StatusBadge
-                    label={banner.active ? 'Active' : 'Paused'}
-                    tone={banner.active ? 'green' : 'slate'}
-                  />
-                  <StatusBadge label={banner.placement} tone="navy" />
-                  <StatusBadge label={`variant: ${banner.variant ?? 'gold'}`} tone="gold" />
-                </div>
-                <h3 className="text-sm font-bold text-[#082840]">{banner.title.en}</h3>
-                <p dir="rtl" className="text-xs text-[#485563]">
-                  {banner.title.ar}
-                </p>
-                {banner.subtitle?.en ? (
-                  <p className="text-xs text-[#485563]">{banner.subtitle.en}</p>
-                ) : null}
-                {banner.ctaHref ? (
-                  <p className="font-mono text-[11px] text-[#082840]">
-                    CTA: {banner.ctaLabel?.en ?? 'Link'} → {banner.ctaHref}
+          {state.banners.map((banner) => {
+            const isBusy = busyId === banner.id;
+            return (
+              <article
+                key={banner.id}
+                className="flex flex-col justify-between gap-4 rounded-sm border border-[#DCE2E8] bg-white p-4 sm:flex-row sm:items-center"
+              >
+                <div className="min-w-0 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusBadge
+                      label={banner.active ? 'Active' : 'Paused'}
+                      tone={banner.active ? 'green' : 'slate'}
+                    />
+                    <StatusBadge label={banner.placement} tone="navy" />
+                    <StatusBadge label={`variant: ${banner.variant ?? 'gold'}`} tone="gold" />
+                  </div>
+                  <h3 className="text-sm font-bold text-[#082840]">{banner.title.en}</h3>
+                  <p dir="rtl" className="text-xs text-[#485563]">
+                    {banner.title.ar}
                   </p>
-                ) : null}
-              </div>
+                  {banner.subtitle?.en ? (
+                    <p className="text-xs text-[#485563]">{banner.subtitle.en}</p>
+                  ) : null}
+                  {banner.ctaHref ? (
+                    <p className="font-mono text-[11px] text-[#082840]">
+                      CTA: {banner.ctaLabel?.en ?? 'Link'} → {banner.ctaHref}
+                    </p>
+                  ) : null}
+                </div>
 
-              <div className="flex shrink-0 flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleToggleActive(banner)}
-                  className="inline-flex items-center gap-1.5 rounded-sm border border-[#DCE2E8] bg-[#F4F5F6] px-3 py-1.5 text-xs font-semibold text-[#082840] hover:border-[#082840]"
-                >
-                  {banner.active ? (
-                    <ToggleRight className="h-4 w-4 text-emerald-700" />
-                  ) : (
-                    <ToggleLeft className="h-4 w-4 text-[#485563]" />
-                  )}
-                  <span>{banner.active ? 'Disable' : 'Enable'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openEdit(banner)}
-                  aria-label={`Edit banner ${banner.title.en}`}
-                  className="rounded-sm border border-[#DCE2E8] bg-white p-1.5 text-[#082840] hover:border-[#082840]"
-                >
-                  <Edit3 className="h-3.5 w-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(banner)}
-                  aria-label={`Delete banner ${banner.title.en}`}
-                  className="rounded-sm border border-[#DCE2E8] bg-white p-1.5 text-rose-700 hover:border-rose-300 hover:bg-rose-50"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            </article>
-          ))}
+                <div className="flex shrink-0 flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => void handleToggleActive(banner)}
+                    className="inline-flex items-center gap-1.5 rounded-sm border border-[#DCE2E8] bg-[#F4F5F6] px-3 py-1.5 text-xs font-semibold text-[#082840] hover:border-[#082840] disabled:opacity-60"
+                  >
+                    {isBusy ? (
+                      <Loader2 className="h-4 w-4 animate-spin text-[#082840]" />
+                    ) : banner.active ? (
+                      <ToggleRight className="h-4 w-4 text-emerald-700" />
+                    ) : (
+                      <ToggleLeft className="h-4 w-4 text-[#485563]" />
+                    )}
+                    <span>{banner.active ? 'Disable' : 'Enable'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => openEdit(banner)}
+                    aria-label={`Edit banner ${banner.title.en}`}
+                    className="rounded-sm border border-[#DCE2E8] bg-white p-1.5 text-[#082840] hover:border-[#082840]"
+                  >
+                    <Edit3 className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={isBusy}
+                    onClick={() => void handleDelete(banner)}
+                    aria-label={`Delete banner ${banner.title.en}`}
+                    className="rounded-sm border border-[#DCE2E8] bg-white p-1.5 text-rose-700 hover:border-rose-300 hover:bg-rose-50 disabled:opacity-60"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </div>

@@ -8,7 +8,8 @@ import { FileUploader } from '@/components/shared/FileUploader';
 import { getDictionary, getLocalizedText } from '@/i18n/use-dictionary';
 import { BRAND_ASSETS, COMPANY_FACTS } from '@/lib/constants';
 import { useDemoStore } from '@/lib/demo-store';
-import type { Locale, QuotationRequestRecord } from '@/types';
+import { uploadFileToServer } from '@/lib/upload-client';
+import type { AttachmentMeta, Locale, QuotationRequestRecord } from '@/types';
 import {
   createQuotationFormSchema,
   detectAttachmentCategory,
@@ -31,6 +32,7 @@ export function QuotationForm({ locale, initialServiceSlug }: QuotationFormProps
 
   const schema = useMemo(() => createQuotationFormSchema(locale), [locale]);
   const [attachments, setAttachments] = useState<File[]>([]);
+  const [uploadStatus, setUploadStatus] = useState<string | null>(null);
   const [submittedRecord, setSubmittedRecord] = useState<QuotationRequestRecord | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
@@ -87,6 +89,7 @@ export function QuotationForm({ locale, initialServiceSlug }: QuotationFormProps
 
   const onSubmit = async (values: QuotationFormValues) => {
     setSubmitError(null);
+    setUploadStatus(null);
     try {
       for (const file of attachments) {
         const res = validateQuotationFile(file, locale);
@@ -96,18 +99,30 @@ export function QuotationForm({ locale, initialServiceSlug }: QuotationFormProps
         }
       }
 
-      // Brief simulated processing delay for explicit loading feedback
-      await new Promise((resolve) => setTimeout(resolve, 250));
+      const uploadedAttachments: AttachmentMeta[] = [];
+      for (let i = 0; i < attachments.length; i++) {
+        const file = attachments[i];
+        const category = detectAttachmentCategory(file);
+        setUploadStatus(
+          isAr
+            ? `جارٍ رفع المرفق ${i + 1} من ${attachments.length}...`
+            : `Uploading attachment ${i + 1} of ${attachments.length}...`
+        );
+        const uploaded = await uploadFileToServer(file, category);
+        uploadedAttachments.push(uploaded);
+      }
+      setUploadStatus(null);
 
-      const attachmentMetadata = attachments.map((file) => ({
-        name: file.name,
-        category: detectAttachmentCategory(file),
-        sizeBytes: file.size,
+      const attachmentNames = uploadedAttachments.map((att) => ({
+        name: att.name,
+        category: att.category ?? 'document',
+        sizeBytes: att.sizeBytes,
       }));
 
-      const record = submitQuotation({
+      const record = await submitQuotation({
         clientName: values.clientName,
-        companyName: values.contactPerson,
+        contactPerson: values.contactPerson,
+        companyName: values.companyName || undefined,
         email: values.email,
         phone: values.phone,
         whatsapp: values.whatsapp || undefined,
@@ -117,8 +132,10 @@ export function QuotationForm({ locale, initialServiceSlug }: QuotationFormProps
         estimatedAreaSqm: values.estimatedAreaSqm || undefined,
         expectedStartDate: values.expectedStartDate || undefined,
         budgetRange: values.budgetRange || undefined,
-        attachmentNames: attachmentMetadata.length > 0 ? attachmentMetadata : undefined,
+        attachments: uploadedAttachments.length > 0 ? uploadedAttachments : undefined,
+        attachmentNames: attachmentNames.length > 0 ? attachmentNames : undefined,
         scopeDetails: values.scopeDetails,
+        consent: values.consent,
       });
 
       setSubmittedRecord(record);
@@ -139,8 +156,9 @@ export function QuotationForm({ locale, initialServiceSlug }: QuotationFormProps
         scopeDetails: '',
         consent: false,
       });
-    } catch {
-      setSubmitError(t.errorBanner);
+    } catch (err) {
+      setUploadStatus(null);
+      setSubmitError(err instanceof Error && err.message ? err.message : t.errorBanner);
     }
   };
 
@@ -157,7 +175,7 @@ export function QuotationForm({ locale, initialServiceSlug }: QuotationFormProps
           </div>
           <div className="min-w-0 flex-1">
             <span className="inline-block border border-[#C49A35]/50 bg-[#C49A35]/10 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-[#082840]">
-              {isAr ? 'حفظ تجريبي محلي في المتصفح' : 'Browser Demo Mode Confirmation'}
+              {isAr ? 'تم استلام طلب التسعير' : 'Quotation Request Received'}
             </span>
             <h2 className="mt-2 text-xl font-bold text-[#082840] sm:text-2xl">
               {t.successTitle}
@@ -177,22 +195,22 @@ export function QuotationForm({ locale, initialServiceSlug }: QuotationFormProps
                   {submittedRecord.projectLocation}
                 </dd>
               </div>
-              {submittedRecord.attachmentNames && submittedRecord.attachmentNames.length > 0 ? (
+              {(submittedRecord.attachments ?? submittedRecord.attachmentNames)?.length ? (
                 <div className="sm:col-span-2">
                   <dt className="font-semibold text-[#485563]">
-                    {isAr
-                      ? 'المرفقات المسجلة (البيانات الوصفية فقط)'
-                      : 'Recorded Attachment Metadata'}
+                    {isAr ? 'المرفقات المرفوعة' : 'Uploaded Attachments'}
                   </dt>
                   <dd className="mt-1 flex flex-wrap gap-2">
-                    {submittedRecord.attachmentNames.map((att, idx) => (
-                      <span
-                        key={`${att.name}-${idx}`}
-                        className="border border-[#DCE2E8] bg-white px-2 py-0.5 text-[11px] font-medium text-[#082840]"
-                      >
-                        {att.name} ({att.category})
-                      </span>
-                    ))}
+                    {(submittedRecord.attachments ?? submittedRecord.attachmentNames ?? []).map(
+                      (att, idx) => (
+                        <span
+                          key={`${att.name}-${idx}`}
+                          className="border border-[#DCE2E8] bg-white px-2 py-0.5 text-[11px] font-medium text-[#082840]"
+                        >
+                          {att.name} ({att.category ?? 'document'})
+                        </span>
+                      )
+                    )}
                   </dd>
                 </div>
               ) : null}
@@ -500,6 +518,7 @@ export function QuotationForm({ locale, initialServiceSlug }: QuotationFormProps
             title={t.attachmentDropzoneTitle}
             hint={t.attachmentDropzoneHint}
             removeLabel={t.removeFile}
+            disabled={isSubmitting}
             getCategoryLabel={(file) => {
               const cat = detectAttachmentCategory(file);
               return { key: cat, label: t.attachmentCategories[cat] };
@@ -525,14 +544,14 @@ export function QuotationForm({ locale, initialServiceSlug }: QuotationFormProps
       </div>
 
       <div className="mt-7 flex flex-wrap items-center justify-between gap-4 border-t border-[#DCE2E8] pt-6">
-        <p className="max-w-md text-xs text-[#485563]">{dict.common.demoBanner}</p>
+        <p className="max-w-md text-xs text-[#485563]">{uploadStatus || dict.common.demoBanner}</p>
         <button
           type="submit"
           disabled={isSubmitting}
           className="inline-flex items-center justify-center gap-2 bg-[#C49A35] px-7 py-3.5 text-sm font-bold text-[#061B2C] transition-colors hover:bg-[#d3aa47] disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Send aria-hidden="true" className="h-4 w-4" />
-          <span>{isSubmitting ? t.submittingButton : t.submitButton}</span>
+          <span>{isSubmitting ? uploadStatus || t.submittingButton : t.submitButton}</span>
         </button>
       </div>
     </form>

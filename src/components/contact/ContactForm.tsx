@@ -44,15 +44,14 @@ export function ContactForm({ locale }: ContactFormProps) {
   const onSubmit = async (values: ContactFormValues) => {
     setSubmitError(null);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 200));
-
-      const record = submitContactEnquiry({
+      const record = await submitContactEnquiry({
         name: values.name,
         email: values.email,
         phone: values.phone || undefined,
         preferredChannel: values.preferredChannel,
         subject: values.subject,
         message: values.message,
+        consent: values.consent,
       });
 
       setSubmittedRecord(record);
@@ -65,8 +64,8 @@ export function ContactForm({ locale }: ContactFormProps) {
         message: '',
         consent: false,
       });
-    } catch {
-      setSubmitError(t.errorBanner);
+    } catch (err) {
+      setSubmitError(err instanceof Error && err.message ? err.message : t.errorBanner);
     }
   };
 
@@ -83,7 +82,7 @@ export function ContactForm({ locale }: ContactFormProps) {
           </div>
           <div className="min-w-0 flex-1">
             <span className="inline-block border border-[#C49A35]/50 bg-[#C49A35]/10 px-2.5 py-0.5 text-xs font-bold uppercase tracking-wider text-[#082840]">
-              {isAr ? 'حفظ تجريبي محلي في المتصفح' : 'Demo Mode Confirmation'}
+              {isAr ? 'تم استلام الاستفسار' : 'Enquiry Received'}
             </span>
             <h2 className="mt-2 text-xl font-bold text-[#082840]">{t.successTitle}</h2>
             <p className="mt-2 text-sm leading-relaxed text-[#485563]">{t.successBody}</p>
@@ -95,7 +94,7 @@ export function ContactForm({ locale }: ContactFormProps) {
               </div>
               <div>
                 <dt className="font-semibold text-[#485563]">
-                  {isAr ? 'معرّف الرسالة التجريبي' : 'Demo Reference ID'}
+                  {isAr ? 'الرقم المرجعي للاستفسار' : 'Enquiry Reference ID'}
                 </dt>
                 <dd className="mt-0.5 font-mono font-bold text-[#082840]">{submittedRecord.id}</dd>
               </div>

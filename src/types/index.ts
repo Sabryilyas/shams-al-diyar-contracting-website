@@ -88,6 +88,25 @@ export type ApplicationStatus =
   | 'shortlisted'
   | 'archived';
 
+export interface AttachmentMeta {
+  id: string;
+  name: string;
+  category?: string;
+  sizeBytes: number;
+  mimeType: string;
+}
+
+export type AdminRole = 'admin' | 'editor' | 'hr_reviewer' | 'disabled';
+
+export interface AdminStaffMember {
+  email: string;
+  name?: string;
+  role: AdminRole;
+  avatarUrl?: string;
+  lastLoginAt?: string;
+  createdAt: string;
+}
+
 export interface JobApplicationRecord {
   id: string;
   vacancyId?: string;
@@ -102,6 +121,7 @@ export interface JobApplicationRecord {
   yearsExperience: number;
   currentLocation: string;
   coverNote?: string;
+  cvAttachmentId?: string;
   cvFileName?: string;
   cvFileSizeBytes?: number;
   cvMimeType?: string;
@@ -117,6 +137,7 @@ export interface QuotationRequestRecord {
   id: string;
   referenceCode: string;
   clientName: string;
+  contactPerson?: string;
   companyName?: string;
   email: string;
   phone: string;
@@ -128,6 +149,7 @@ export interface QuotationRequestRecord {
   targetTimeline?: string;
   expectedStartDate?: string;
   budgetRange?: string;
+  attachments?: AttachmentMeta[];
   attachmentNames?: { name: string; category: string; sizeBytes: number }[];
   scopeDetails: string;
   status: QuotationStatus;
@@ -212,6 +234,24 @@ export interface SeoSettings {
   keywords: LocalizedStringList;
   ogImage: string;
   canonicalBaseUrl: string;
+}
+
+export interface PublicBootstrapData {
+  services: ServiceItem[];
+  projects: ProjectItem[];
+  industries: IndustryItem[];
+  vacancies: VacancyItem[];
+  testimonials: TestimonialItem[];
+  banners: BannerItem[];
+  siteSettings: SiteSettings;
+  seoSettings: SeoSettings;
+}
+
+export interface AdminOverviewData extends PublicBootstrapData {
+  jobApplications: JobApplicationRecord[];
+  quotationRequests: QuotationRequestRecord[];
+  contactEnquiries: ContactEnquiryRecord[];
+  staff: AdminStaffMember[];
 }
 
 export interface DemoStoreState {

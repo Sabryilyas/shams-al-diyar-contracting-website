@@ -14,7 +14,8 @@ export type AdminModuleId =
   | 'contact'
   | 'social'
   | 'seo'
-  | 'banners';
+  | 'banners'
+  | 'staff';
 
 export interface AdminNavItem {
   id: AdminModuleId;
@@ -28,7 +29,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     id: 'overview',
     label: 'Overview',
     group: 'dashboard',
-    description: 'Live DemoStore KPIs, quick actions, and backend readiness',
+    description: 'Live PostgreSQL KPIs, quick actions, and system status',
   },
   {
     id: 'website-content',
@@ -58,7 +59,7 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     id: 'applications',
     label: 'Job Applications',
     group: 'inbox',
-    description: 'Demo-redacted candidate submissions and pipeline status',
+    description: 'Candidate submissions, uploaded CVs, and pipeline status',
   },
   {
     id: 'enquiries',
@@ -107,6 +108,12 @@ export const ADMIN_NAV_ITEMS: AdminNavItem[] = [
     label: 'Website Banners',
     group: 'cms',
     description: 'Announcement, hero highlight, careers, and quote banners',
+  },
+  {
+    id: 'staff',
+    label: 'Staff & Access',
+    group: 'settings',
+    description: 'Authorized Google accounts and administrator access roles',
   },
 ];
 

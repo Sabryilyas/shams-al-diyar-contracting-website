@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { RotateCcw, Save, Sparkles } from 'lucide-react';
+import { Loader2, RotateCcw, Save, Sparkles } from 'lucide-react';
 import {
   BilingualInputPair,
   ModuleHeader,
@@ -75,10 +75,12 @@ function buildDraftFromOverrides(
 
 function WebsiteContentForm({
   initialOverrides,
+  isSaving,
   onSaveOverrides,
 }: {
   initialOverrides: SiteSettings['contentOverrides'];
-  onSaveOverrides: (overrides: NonNullable<SiteSettings['contentOverrides']>) => void;
+  isSaving: boolean;
+  onSaveOverrides: (overrides: NonNullable<SiteSettings['contentOverrides']>) => Promise<void>;
 }) {
   const [draft, setDraft] = useState<ContentDraft>(() =>
     buildDraftFromOverrides(initialOverrides)
@@ -86,7 +88,7 @@ function WebsiteContentForm({
 
   const handleSubmit = (event: React.FormEvent) => {
     event.preventDefault();
-    onSaveOverrides({
+    void onSaveOverrides({
       heroHeadline: {
         en: draft.heroHeadline.en.trim(),
         ar: draft.heroHeadline.ar.trim(),
@@ -227,10 +229,15 @@ function WebsiteContentForm({
       <div className="flex justify-end">
         <button
           type="submit"
-          className="inline-flex items-center gap-2 rounded-sm bg-[#082840] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#061B2C]"
+          disabled={isSaving}
+          className="inline-flex items-center gap-2 rounded-sm bg-[#082840] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#061B2C] disabled:opacity-60"
         >
-          <Save className="h-4 w-4 text-[#C49A35]" />
-          <span>Save Website Content</span>
+          {isSaving ? (
+            <Loader2 className="h-4 w-4 animate-spin text-[#C49A35]" />
+          ) : (
+            <Save className="h-4 w-4 text-[#C49A35]" />
+          )}
+          <span>{isSaving ? 'Saving...' : 'Save Website Content'}</span>
         </button>
       </div>
     </form>
@@ -239,21 +246,39 @@ function WebsiteContentForm({
 
 export function WebsiteContentModule() {
   const { state, isHydrated, updateSiteSettings } = useDemoStore();
-  const [toast, setToast] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [toast, setToast] = useState<{ message: string; tone: 'success' | 'error' } | null>(null);
+
+  const showToast = (message: string, tone: 'success' | 'error' = 'success') => {
+    setToast({ message, tone });
+    setTimeout(() => setToast(null), 4000);
+  };
 
   const hasActiveOverrides = Boolean(state.siteSettings.contentOverrides);
   const formKey = `${isHydrated ? 'hydrated' : 'init'}-${state.lastUpdatedAt}`;
 
-  const handleSave = (overrides: NonNullable<SiteSettings['contentOverrides']>) => {
-    updateSiteSettings({ contentOverrides: overrides });
-    setToast('Website content overrides saved to DemoStore. Changes are live on Homepage & About Us.');
-    setTimeout(() => setToast(null), 4000);
+  const handleSave = async (overrides: NonNullable<SiteSettings['contentOverrides']>) => {
+    setIsSaving(true);
+    try {
+      await updateSiteSettings({ contentOverrides: overrides });
+      showToast('Website content overrides saved to PostgreSQL. Changes are live on Homepage & About Us.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to save website content.', 'error');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  const handleClearOverrides = () => {
-    updateSiteSettings({ contentOverrides: undefined });
-    setToast('Content overrides cleared — public pages now display baseline corporate dictionary text.');
-    setTimeout(() => setToast(null), 4000);
+  const handleClearOverrides = async () => {
+    setIsSaving(true);
+    try {
+      await updateSiteSettings({ contentOverrides: undefined });
+      showToast('Content overrides cleared — public pages now display baseline corporate dictionary text.');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : 'Failed to revert website content.', 'error');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -271,8 +296,8 @@ export function WebsiteContentModule() {
         actions={
           <button
             type="button"
-            onClick={handleClearOverrides}
-            disabled={!hasActiveOverrides}
+            onClick={() => void handleClearOverrides()}
+            disabled={!hasActiveOverrides || isSaving}
             className="inline-flex items-center gap-1.5 rounded-sm border border-[#DCE2E8] bg-white px-3 py-2 text-xs font-semibold text-[#082840] hover:border-[#082840] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <RotateCcw className="h-3.5 w-3.5" />
@@ -281,11 +306,12 @@ export function WebsiteContentModule() {
         }
       />
 
-      <SaveToast message={toast} />
+      <SaveToast message={toast?.message ?? null} tone={toast?.tone ?? 'success'} />
 
       <WebsiteContentForm
         key={formKey}
         initialOverrides={state.siteSettings.contentOverrides}
+        isSaving={isSaving}
         onSaveOverrides={handleSave}
       />
     </div>
