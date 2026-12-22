@@ -45,7 +45,7 @@ export function LanguageSelector({
       <button
         type="button"
         onClick={handleToggle}
-        className="flex w-full items-center justify-between border border-[#DCE2E8] bg-[#F4F5F6] px-4 py-3 text-sm font-semibold text-[#082840] transition-colors hover:border-[#082840]"
+        className="flex min-h-[44px] w-full items-center justify-between rounded-md border border-[#DCE2E8] bg-[#F4F5F6] px-4 py-3 text-sm font-semibold text-[#082840] transition-colors hover:border-[#082840]"
       >
         <span className="flex items-center gap-2">
           <Globe aria-hidden="true" className="h-4 w-4 text-[#C49A35]" />
@@ -61,10 +61,10 @@ export function LanguageSelector({
       type="button"
       onClick={handleToggle}
       aria-label={`${dict.common.languageLabel}: ${dict.common.switchLanguage}`}
-      className="inline-flex shrink-0 items-center gap-1.5 border border-[#DCE2E8] bg-white px-2.5 py-2 text-xs font-bold text-[#082840] transition-colors hover:border-[#082840] hover:bg-[#F4F5F6] sm:px-3"
+      className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-[#DCE2E8] bg-[#F4F5F6]/80 px-3 text-xs font-bold text-[#082840] shadow-2xs transition-all hover:border-[#C49A35] hover:bg-white lg:h-9"
     >
-      <Globe aria-hidden="true" className="h-3.5 w-3.5 text-[#C49A35]" />
-      <span>{dict.common.switchLanguage}</span>
+      <Globe aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[#C49A35]" />
+      <span className="whitespace-nowrap">{dict.common.switchLanguage}</span>
     </button>
   );
 }

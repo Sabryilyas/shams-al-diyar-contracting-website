@@ -28,6 +28,7 @@ export const BRAND_COLORS = {
 export const BRAND_ASSETS = {
   logo: '/images/brand/shams-al-diyar-logo.jpeg',
   businessCard: '/images/brand/shams-al-diyar-business-card.jpeg',
+  whatsappLogo: '/images/brand/whatsapp-logo.png',
   heroDohaSkyline: '/images/hero/hero-doha-skyline.jpg',
   heroConstructionSite: '/images/hero/hero-construction-site.jpg',
   aboutArchitecture: '/images/about/about-architecture.jpg',

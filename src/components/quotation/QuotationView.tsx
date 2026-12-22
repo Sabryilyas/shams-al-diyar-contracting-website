@@ -6,7 +6,6 @@ import {
   ChevronDown,
   Mail,
   MapPin,
-  MessageCircle,
   Phone,
 } from 'lucide-react';
 import { QuotationForm } from '@/components/quotation/QuotationForm';
@@ -99,11 +98,13 @@ export function QuotationView({ locale }: QuotationViewProps) {
                     href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-start gap-3 border border-white/15 bg-[#061B2C]/60 p-3.5 transition-colors hover:border-[#C49A35]"
+                    className="flex items-start gap-3 border border-white/15 bg-[#061B2C]/60 p-3.5 transition-colors hover:border-[#25D366]"
                   >
-                    <MessageCircle
-                      aria-hidden="true"
-                      className="mt-0.5 h-5 w-5 shrink-0 text-[#C49A35]"
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={BRAND_ASSETS.whatsappLogo}
+                      alt="WhatsApp"
+                      className="mt-0.5 h-5 w-5 shrink-0 rounded-full object-cover"
                     />
                     <div className="min-w-0">
                       <p className="text-[11px] font-bold uppercase tracking-wider text-[#C49A35]">

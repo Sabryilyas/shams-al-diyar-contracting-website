@@ -6,7 +6,7 @@ import { AlertCircle, CheckCircle2, FileCheck2, Send } from 'lucide-react';
 import { useForm } from 'react-hook-form';
 import { FileUploader } from '@/components/shared/FileUploader';
 import { getDictionary, getLocalizedText } from '@/i18n/use-dictionary';
-import { COMPANY_FACTS } from '@/lib/constants';
+import { BRAND_ASSETS, COMPANY_FACTS } from '@/lib/constants';
 import { useDemoStore } from '@/lib/demo-store';
 import type { Locale, QuotationRequestRecord } from '@/types';
 import {
@@ -209,9 +209,15 @@ export function QuotationForm({ locale, initialServiceSlug }: QuotationFormProps
                 href={state.siteSettings.whatsappUrl || COMPANY_FACTS.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center border border-[#082840] px-5 py-2.5 text-sm font-semibold text-[#082840] transition-colors hover:bg-[#082840] hover:text-white"
+                className="inline-flex items-center justify-center gap-2 border border-[#082840] px-5 py-2.5 text-sm font-semibold text-[#082840] transition-colors hover:bg-[#082840] hover:text-white"
               >
-                {dict.common.whatsapp}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={BRAND_ASSETS.whatsappLogo}
+                  alt="WhatsApp"
+                  className="h-4 w-4 shrink-0 rounded-full object-cover"
+                />
+                <span>{dict.common.whatsapp}</span>
               </a>
             </div>
           </div>

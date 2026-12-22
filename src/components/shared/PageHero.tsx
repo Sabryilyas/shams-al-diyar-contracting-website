@@ -45,14 +45,14 @@ export function PageHero({
       {/* Subtle architectural accent rule */}
       <div aria-hidden="true" className="relative h-1 w-full bg-[#C49A35]" />
 
-      <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+      <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-18">
         {breadcrumbs && breadcrumbs.length > 0 ? (
-          <Breadcrumbs locale={locale} items={breadcrumbs} theme="dark" className="mb-6" />
+          <Breadcrumbs locale={locale} items={breadcrumbs} theme="dark" className="mb-5 sm:mb-6" />
         ) : null}
 
         <div className="max-w-3xl">
           {eyebrow || badge ? (
-            <div className="mb-4 flex flex-wrap items-center gap-3">
+            <div className="mb-3.5 flex flex-wrap items-center gap-3 sm:mb-4">
               {eyebrow ? (
                 <span className="inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-[0.16em] text-[#C49A35]">
                   <span aria-hidden="true" className="h-[2px] w-7 bg-[#C49A35]" />
@@ -67,17 +67,17 @@ export function PageHero({
             </div>
           ) : null}
 
-          <h1 className="text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-[2.75rem]">
+          <h1 className="text-3xl font-bold leading-tight text-white sm:text-4xl lg:text-5xl">
             {title}
           </h1>
 
           {subtitle ? (
-            <p className="mt-4 text-base leading-relaxed text-slate-200 sm:text-lg">
+            <p className="mt-3.5 text-[15px] leading-relaxed text-slate-200 sm:mt-4 sm:text-lg">
               {subtitle}
             </p>
           ) : null}
 
-          {children ? <div className="mt-7">{children}</div> : null}
+          {children ? <div className="mt-6 sm:mt-7">{children}</div> : null}
         </div>
       </div>
     </section>

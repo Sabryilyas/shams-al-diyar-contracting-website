@@ -3,7 +3,8 @@
 import React, { useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Mail, MessageCircle, Phone, X } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { ArrowRight, Mail, Phone, X } from 'lucide-react';
 import { LanguageSelector } from '@/components/layout/LanguageSelector';
 import { getDictionary, getLocalizedText } from '@/i18n/use-dictionary';
 import { BRAND_ASSETS } from '@/lib/constants';
@@ -26,8 +27,12 @@ export interface MobileNavProps {
 export function MobileNav({ locale, isOpen, onClose, navItems }: MobileNavProps) {
   const dict = getDictionary(locale);
   const { state } = useDemoStore();
+  const pathname = usePathname() || `/${locale}`;
   const companyName = getLocalizedText(state.siteSettings.companyName, locale);
   const phoneHref = `tel:${state.siteSettings.phone.replace(/\s+/g, '')}`;
+  const industriesHref = `/${locale}/industries`;
+  const industriesActive =
+    pathname === industriesHref || pathname.startsWith(`${industriesHref}/`);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -50,6 +55,15 @@ export function MobileNav({ locale, isOpen, onClose, navItems }: MobileNavProps)
 
   if (!isOpen) return null;
 
+  const allNavItems: MobileNavItem[] = [
+    ...navItems,
+    {
+      label: dict.nav.industries,
+      href: industriesHref,
+      active: industriesActive,
+    },
+  ];
+
   return (
     <div
       role="dialog"
@@ -60,18 +74,19 @@ export function MobileNav({ locale, isOpen, onClose, navItems }: MobileNavProps)
       <div
         aria-hidden="true"
         onClick={onClose}
-        className="fixed inset-0 bg-[#061B2C]/70 backdrop-blur-[2px]"
+        className="fixed inset-0 bg-[#061B2C]/75 backdrop-blur-xs transition-opacity"
       />
 
-      <div className="relative z-10 flex h-full w-full max-w-sm flex-col overflow-y-auto bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-[#DCE2E8] px-5 py-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="relative h-10 w-14 shrink-0 border border-[#DCE2E8] bg-white p-0.5">
+      <div className="relative z-10 flex h-full w-full max-w-sm flex-col overflow-y-auto border-s-2 border-[#C49A35] bg-white shadow-2xl">
+        {/* Drawer Header */}
+        <div className="flex items-center justify-between border-b border-[#DCE2E8] bg-white px-5 py-4">
+          <div className="flex min-w-0 items-center gap-3">
+            <div className="relative h-10 w-13 shrink-0 overflow-hidden rounded-md border border-[#DCE2E8] bg-white p-0.5">
               <Image
                 src={BRAND_ASSETS.logo}
                 alt={companyName}
                 fill
-                sizes="56px"
+                sizes="52px"
                 className="object-contain"
               />
             </div>
@@ -87,83 +102,103 @@ export function MobileNav({ locale, isOpen, onClose, navItems }: MobileNavProps)
             type="button"
             onClick={onClose}
             aria-label={dict.common.closeMenu}
-            className="inline-flex h-10 w-10 items-center justify-center border border-[#DCE2E8] text-[#082840] transition-colors hover:bg-[#F4F5F6]"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-[#DCE2E8] text-[#082840] transition-colors hover:bg-[#F4F5F6]"
           >
             <X aria-hidden="true" className="h-5 w-5" />
           </button>
         </div>
 
-        <nav aria-label="Mobile Navigation" className="flex-1 px-5 py-5">
-          <ul className="divide-y divide-[#F4F5F6]">
-            {navItems.map((item) => (
+        {/* Navigation Links */}
+        <nav aria-label="Mobile Navigation" className="flex-1 px-4 py-4">
+          <ul className="space-y-1">
+            {allNavItems.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
                   onClick={onClose}
                   aria-current={item.active ? 'page' : undefined}
-                  className={`flex items-center justify-between py-3.5 text-base font-semibold transition-colors ${
+                  className={`flex min-h-[44px] items-center justify-between rounded-md px-3.5 py-2.5 text-[15px] font-semibold transition-colors ${
                     item.active
-                      ? 'text-[#C49A35]'
-                      : 'text-[#082840] hover:text-[#C49A35]'
+                      ? 'border-s-4 border-[#C49A35] bg-[#082840] text-white shadow-2xs'
+                      : 'text-[#082840] hover:bg-[#F4F5F6]'
                   }`}
                 >
                   <span>{item.label}</span>
-                  <ArrowRight aria-hidden="true" className="rtl-flip h-4 w-4 text-[#C49A35]" />
+                  <ArrowRight
+                    aria-hidden="true"
+                    className={`rtl-flip h-4 w-4 shrink-0 ${
+                      item.active ? 'text-[#C49A35]' : 'text-[#485563]'
+                    }`}
+                  />
                 </Link>
               </li>
             ))}
-            <li>
-              <Link
-                href={`/${locale}/industries`}
-                onClick={onClose}
-                className="flex items-center justify-between py-3.5 text-base font-semibold text-[#082840] transition-colors hover:text-[#C49A35]"
-              >
-                <span>{dict.nav.industries}</span>
-                <ArrowRight aria-hidden="true" className="rtl-flip h-4 w-4 text-[#C49A35]" />
-              </Link>
-            </li>
           </ul>
 
-          <div className="mt-6 space-y-3">
+          <div className="mt-5 space-y-2.5 border-t border-[#DCE2E8] pt-5">
             <Link
               href={`/${locale}/request-quote`}
               onClick={onClose}
-              className="flex w-full items-center justify-center gap-2 border-b-2 border-[#C49A35] bg-[#082840] px-5 py-3.5 text-sm font-bold text-white transition-colors hover:bg-[#061B2C]"
+              className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-md bg-[#C49A35] px-5 py-3 text-sm font-bold text-[#061B2C] shadow-xs transition-colors hover:bg-[#d3aa47]"
             >
               <span>{dict.nav.requestQuote}</span>
-              <ArrowRight aria-hidden="true" className="rtl-flip h-4 w-4" />
+              <ArrowRight aria-hidden="true" className="rtl-flip h-4 w-4 shrink-0" />
             </Link>
 
             <LanguageSelector locale={locale} variant="mobile" onSwitch={onClose} />
           </div>
         </nav>
 
-        <div className="border-t border-[#DCE2E8] bg-[#F4F5F6] px-5 py-5 text-xs text-[#485563]">
-          <div className="space-y-2.5">
+        {/* Quick Contact Action Cards */}
+        <div className="border-t border-[#DCE2E8] bg-[#F4F5F6] px-4 py-4">
+          <div className="grid grid-cols-2 gap-2.5">
             <a
               href={phoneHref}
-              className="flex items-center gap-2.5 font-semibold text-[#082840] hover:text-[#C49A35]"
+              className="flex min-h-[56px] items-center gap-2.5 rounded-md border border-[#DCE2E8] bg-white p-3 shadow-2xs transition-colors hover:border-[#082840]"
             >
-              <Phone aria-hidden="true" className="h-4 w-4 shrink-0 text-[#C49A35]" />
-              <span className="ltr-only-num">{state.siteSettings.phone}</span>
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#082840] text-[#C49A35]">
+                <Phone aria-hidden="true" className="h-4 w-4" />
+              </span>
+              <div className="min-w-0">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#485563]">
+                  {dict.common.callNow}
+                </span>
+                <span className="ltr-only-num block truncate text-xs font-bold text-[#082840]">
+                  {state.siteSettings.phone}
+                </span>
+              </div>
             </a>
+
             <a
               href={state.siteSettings.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2.5 font-semibold text-[#082840] hover:text-[#C49A35]"
+              className="flex min-h-[56px] items-center gap-2.5 rounded-md border border-[#DCE2E8] bg-white p-3 shadow-2xs transition-colors hover:border-[#25D366]"
             >
-              <MessageCircle aria-hidden="true" className="h-4 w-4 shrink-0 text-[#C49A35]" />
-              <span>{dict.common.whatsapp}</span>
-            </a>
-            <a
-              href={`mailto:${state.siteSettings.email}`}
-              className="flex items-center gap-2.5 font-medium text-[#485563] hover:text-[#082840]"
-            >
-              <Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-[#C49A35]" />
-              <span className="truncate">{state.siteSettings.email}</span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={BRAND_ASSETS.whatsappLogo}
+                alt="WhatsApp"
+                className="h-8 w-8 shrink-0 rounded-full object-cover"
+              />
+              <div className="min-w-0">
+                <span className="block text-[10px] font-bold uppercase tracking-wider text-[#485563]">
+                  {dict.common.whatsapp}
+                </span>
+                <span className="block truncate text-xs font-bold text-[#082840]">
+                  {locale === 'ar' ? 'محادثة فورية' : 'Quick Chat'}
+                </span>
+              </div>
             </a>
           </div>
+
+          <a
+            href={`mailto:${state.siteSettings.email}`}
+            className="mt-2.5 flex min-h-[44px] items-center gap-2.5 rounded-md border border-[#DCE2E8] bg-white px-3 py-2.5 text-xs font-medium text-[#082840] shadow-2xs transition-colors hover:border-[#082840]"
+          >
+            <Mail aria-hidden="true" className="h-4 w-4 shrink-0 text-[#C49A35]" />
+            <span className="truncate">{state.siteSettings.email}</span>
+          </a>
         </div>
       </div>
     </div>

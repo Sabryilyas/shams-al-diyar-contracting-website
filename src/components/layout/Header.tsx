@@ -73,30 +73,47 @@ export function Header({ locale }: HeaderProps) {
   return (
     <header className="sticky top-0 z-40 w-full bg-white shadow-xs">
       {/* Slim Top Contact Strip */}
-      <div className="border-b border-white/10 bg-[#061B2C] text-xs text-slate-200">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-x-4 gap-y-1.5 px-4 py-2 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div className="border-b border-white/10 bg-[#061B2C] text-[11px] text-slate-200 sm:text-xs">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-1.5 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-x-4">
             <a
               href={phoneHref}
-              className="inline-flex items-center gap-1.5 font-medium text-white transition-colors hover:text-[#C49A35]"
+              className="inline-flex items-center gap-1.5 font-semibold text-white transition-colors hover:text-[#C49A35]"
             >
               <Phone aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[#C49A35]" />
-              <span className="ltr-only-num tabular-nums">{state.siteSettings.phone}</span>
+              <span className="ltr-only-num tabular-nums whitespace-nowrap">
+                {state.siteSettings.phone}
+              </span>
             </a>
 
             <a
               href={`mailto:${state.siteSettings.email}`}
-              className="hidden items-center gap-1.5 text-slate-300 transition-colors hover:text-[#C49A35] sm:inline-flex"
+              className="hidden items-center gap-1.5 text-slate-300 transition-colors hover:text-[#C49A35] md:inline-flex"
             >
               <Mail aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[#C49A35]" />
-              <span>{state.siteSettings.email}</span>
+              <span className="truncate">{state.siteSettings.email}</span>
             </a>
           </div>
 
-          <div className="flex items-center gap-3 text-slate-300">
-            <span className="inline-flex items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-3">
+            <a
+              href={state.siteSettings.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 font-semibold text-white transition-colors hover:border-[#25D366] hover:bg-white/10"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={BRAND_ASSETS.whatsappLogo}
+                alt="WhatsApp"
+                className="h-3.5 w-3.5 shrink-0 rounded-full object-cover"
+              />
+              <span className="whitespace-nowrap">{dict.common.whatsapp}</span>
+            </a>
+
+            <span className="hidden items-center gap-1.5 border-s border-white/15 ps-3 text-slate-300 sm:inline-flex">
               <MapPin aria-hidden="true" className="h-3.5 w-3.5 shrink-0 text-[#C49A35]" />
-              <span>{cityCountry}</span>
+              <span className="whitespace-nowrap">{cityCountry}</span>
             </span>
           </div>
         </div>
@@ -104,27 +121,27 @@ export function Header({ locale }: HeaderProps) {
 
       {/* Main Sticky Navigation Bar */}
       <div className="border-b border-[#DCE2E8] bg-white/95 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2 sm:gap-3 sm:px-6 sm:py-2.5 lg:px-8">
           {/* Authentic Brand Logo + Title */}
           <Link
             href={`/${locale}`}
-            className="flex min-w-0 items-center gap-2.5 sm:gap-3 focus-visible:outline-none"
+            className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3 lg:flex-initial focus-visible:outline-none"
           >
-            <div className="relative h-10 w-14 shrink-0 border border-[#DCE2E8] bg-white p-0.5 sm:h-11 sm:w-16">
+            <div className="relative h-10 w-12 shrink-0 overflow-hidden rounded-md border border-[#DCE2E8] bg-white p-0.5 shadow-2xs sm:h-11 sm:w-14">
               <Image
                 src={BRAND_ASSETS.logo}
                 alt={companyName}
                 fill
                 priority
-                sizes="64px"
+                sizes="56px"
                 className="object-contain"
               />
             </div>
             <div className="min-w-0">
-              <span className="block truncate text-sm font-bold leading-tight text-[#082840] sm:text-base">
+              <span className="block truncate text-[13px] font-bold leading-tight text-[#082840] sm:text-[15px]">
                 {companyName}
               </span>
-              <span className="block truncate text-[10px] font-bold uppercase tracking-[0.14em] text-[#C49A35]">
+              <span className="block truncate text-[9px] font-bold uppercase tracking-[0.14em] text-[#C49A35] sm:text-[10px]">
                 {slogan}
               </span>
             </div>
@@ -133,17 +150,17 @@ export function Header({ locale }: HeaderProps) {
           {/* Desktop Navigation */}
           <nav
             aria-label={locale === 'ar' ? 'التنقل الرئيسي' : 'Primary Navigation'}
-            className="hidden items-center gap-4 lg:flex xl:gap-6"
+            className="hidden items-center gap-1 lg:flex xl:gap-1.5"
           >
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={item.active ? 'page' : undefined}
-                className={`relative whitespace-nowrap py-1.5 text-[13px] font-semibold transition-colors xl:text-sm ${
+                className={`relative whitespace-nowrap rounded-md px-2.5 py-2 text-[13px] font-semibold transition-all xl:px-3 xl:text-sm ${
                   item.active
-                    ? 'text-[#082840] after:absolute after:inset-x-0 after:-bottom-0.5 after:h-[2px] after:bg-[#C49A35]'
-                    : 'text-[#485563] hover:text-[#082840]'
+                    ? 'bg-[#F4F5F6]/90 text-[#082840] after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-[2px] after:rounded-full after:bg-[#C49A35]'
+                    : 'text-[#485563] hover:bg-[#F4F5F6]/60 hover:text-[#082840]'
                 }`}
               >
                 {item.label}
@@ -151,13 +168,28 @@ export function Header({ locale }: HeaderProps) {
             ))}
           </nav>
 
-          {/* Right Controls: Language + CTA + Mobile Menu Trigger */}
-          <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
+          {/* Right Controls: Language + Quick WhatsApp (Mobile) + CTA + Mobile Menu Trigger */}
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <LanguageSelector locale={locale} />
+
+            <a
+              href={state.siteSettings.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${dict.common.whatsapp} (${state.siteSettings.phone})`}
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#DCE2E8] bg-white shadow-2xs transition-all hover:border-[#25D366] hover:bg-[#F4F5F6] active:scale-95 lg:hidden"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={BRAND_ASSETS.whatsappLogo}
+                alt="WhatsApp"
+                className="h-7 w-7 rounded-full object-cover"
+              />
+            </a>
 
             <Link
               href={`/${locale}/request-quote`}
-              className="hidden items-center gap-1.5 border-b-2 border-[#C49A35] bg-[#082840] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:bg-[#061B2C] sm:inline-flex xl:px-4 xl:py-2.5 xl:text-sm"
+              className="hidden items-center gap-1.5 rounded-md border-b-2 border-[#C49A35] bg-[#082840] px-3.5 py-2.5 text-xs font-bold text-white shadow-xs transition-all hover:bg-[#061B2C] md:inline-flex xl:px-4 xl:text-sm"
             >
               <span className="whitespace-nowrap">{dict.nav.requestQuote}</span>
               <ArrowRight aria-hidden="true" className="rtl-flip h-3.5 w-3.5 shrink-0" />
@@ -168,7 +200,7 @@ export function Header({ locale }: HeaderProps) {
               onClick={() => setMobileOpen(true)}
               aria-label={dict.common.openMenu}
               aria-expanded={mobileOpen}
-              className="inline-flex h-9 w-9 items-center justify-center border border-[#DCE2E8] bg-white text-[#082840] transition-colors hover:bg-[#F4F5F6] lg:hidden"
+              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-[#DCE2E8] bg-white text-[#082840] shadow-2xs transition-colors hover:bg-[#F4F5F6] lg:hidden"
             >
               <Menu aria-hidden="true" className="h-5 w-5" />
             </button>

@@ -52,37 +52,37 @@ export function HeroSection({ locale }: HeroSectionProps) {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#061B2C]/95 via-[#082840]/88 to-[#061B2C]/75"
+          className="absolute inset-0 bg-gradient-to-r from-[#061B2C]/95 via-[#082840]/88 to-[#061B2C]/75 rtl:bg-gradient-to-l"
         />
       </div>
 
       {/* Gold Architectural Top Accent Line */}
       <div aria-hidden="true" className="relative h-1 w-full bg-[#C49A35]" />
 
-      <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-18 lg:px-8 lg:py-24">
-        <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+      <div className="relative mx-auto max-w-7xl px-4 py-9 sm:px-6 sm:py-14 lg:px-8 lg:py-20">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Primary Hero Copy Column */}
           <div className="lg:col-span-7">
-            <div className="mb-5 inline-flex items-center gap-3">
-              <span aria-hidden="true" className="h-[2px] w-8 bg-[#C49A35]" />
-              <span className="text-xs font-bold uppercase tracking-[0.18em] text-[#C49A35]">
+            <div className="mb-3.5 inline-flex items-center gap-2.5 sm:mb-5 sm:gap-3">
+              <span aria-hidden="true" className="h-[2px] w-7 bg-[#C49A35] sm:w-8" />
+              <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#C49A35] sm:text-xs sm:tracking-[0.18em]">
                 {dict.home.hero.eyebrow}
               </span>
             </div>
 
-            <h1 className="text-3xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl lg:text-[3.25rem]">
+            <h1 className="text-3xl font-bold leading-[1.14] tracking-tight text-white sm:text-4xl lg:text-5xl">
               {headline}
             </h1>
 
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-200 sm:text-lg">
+            <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-slate-200 sm:mt-5 sm:text-lg">
               {subheadline}
             </p>
 
             {/* Hero Action Buttons */}
-            <div className="mt-8 flex flex-wrap items-center gap-3.5 sm:gap-4">
+            <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
               <Link
                 href={`/${locale}/request-quote`}
-                className="inline-flex items-center justify-center gap-2 bg-[#C49A35] px-6 py-3.5 text-sm font-bold text-[#061B2C] transition-colors hover:bg-[#d3aa47]"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xs bg-[#C49A35] px-6 py-3 text-sm font-bold text-[#061B2C] shadow-md transition-colors hover:bg-[#d3aa47]"
               >
                 <span>{dict.home.hero.primaryCta}</span>
                 <ArrowRight aria-hidden="true" className="rtl-flip h-4 w-4 shrink-0" />
@@ -90,7 +90,7 @@ export function HeroSection({ locale }: HeroSectionProps) {
 
               <Link
                 href={`/${locale}/services`}
-                className="inline-flex items-center justify-center gap-2 border border-white/35 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:border-[#C49A35] hover:text-[#C49A35]"
+                className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xs border border-white/35 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition-colors hover:border-[#C49A35] hover:text-[#C49A35]"
               >
                 <span>{dict.home.hero.secondaryCta}</span>
               </Link>

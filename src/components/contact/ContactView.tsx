@@ -7,7 +7,6 @@ import {
   Globe,
   Mail,
   MapPin,
-  MessageCircle,
   Phone,
 } from 'lucide-react';
 import { ContactForm } from '@/components/contact/ContactForm';
@@ -118,8 +117,13 @@ export function ContactView({ locale }: ContactViewProps) {
 
                   {/* WhatsApp */}
                   <div className="flex items-start gap-3.5 border-b border-[#DCE2E8] pb-4">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-[#082840] text-[#C49A35]">
-                      <MessageCircle aria-hidden="true" className="h-5 w-5" />
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-[#082840] p-1.5">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={BRAND_ASSETS.whatsappLogo}
+                        alt="WhatsApp"
+                        className="h-6 w-6 rounded-full object-cover"
+                      />
                     </div>
                     <div>
                       <p className="text-xs font-bold uppercase tracking-wider text-[#082840]">

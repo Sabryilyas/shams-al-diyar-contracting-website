@@ -3,7 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Clock, Mail, MapPin, MessageCircle, Phone, ShieldAlert } from 'lucide-react';
+import { Clock, Mail, MapPin, Phone, ShieldAlert } from 'lucide-react';
 import { getDictionary, getLocalizedText } from '@/i18n/use-dictionary';
 import { BRAND_ASSETS } from '@/lib/constants';
 import { useDemoStore } from '@/lib/demo-store';
@@ -186,9 +186,14 @@ export function Footer({ locale }: FooterProps) {
                   href={siteSettings.whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2.5 transition-colors hover:text-[#C49A35]"
+                  className="flex items-center gap-2.5 text-white transition-colors hover:text-[#C49A35]"
                 >
-                  <MessageCircle aria-hidden="true" className="h-4 w-4 shrink-0 text-[#C49A35]" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={BRAND_ASSETS.whatsappLogo}
+                    alt="WhatsApp"
+                    className="h-4 w-4 shrink-0 rounded-full object-cover"
+                  />
                   <span>{dict.common.whatsapp}</span>
                 </a>
               </li>
