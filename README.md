@@ -1,14 +1,117 @@
-# Shams Al Diyar Contracting — Bilingual Corporate Website
+<p align="center">
+  <img src="laravel/public/images/brand/shams-al-diyar-logo.jpeg" width="110" alt="Shams Al Diyar Contracting logo">
+</p>
 
-**Laravel application:** [local setup](laravel/README.md) · [Vercel and PostgreSQL setup](laravel/VERCEL.md). Set the Vercel project Root Directory to `laravel`. The Next.js demo below is retained for comparison.
+<h1 align="center">Shams Al Diyar Contracting<br>شمس الديار للمقاولات</h1>
 
-Official bilingual (**English / Arabic RTL**) corporate website and interactive administration demonstration for **Shams Al Diyar Contracting** (**شمس الديار للمقاولات**), established in **Doha, Qatar (2026)** under Owner **Anura Thotawattage**, building on practical construction experience that began in **Sri Lanka (2004)**.
+<p align="center">
+  <strong>Built on experience. &nbsp; · &nbsp; مبنية على الخبرة.</strong><br>
+  Doha, Qatar
+</p>
 
-> **Slogan:** `BUILT ON EXPERIENCE.` / `مبنية على الخبرة.`
+<p align="center">
+  <a href="#run-locally">Quick start</a> &nbsp;·&nbsp;
+  <a href="#staff-access">Staff access</a> &nbsp;·&nbsp;
+  <a href="#testing">Tests</a> &nbsp;·&nbsp;
+  <a href="laravel/VERCEL.md">Vercel setup</a>
+</p>
+
+| English | العربية |
+| :---: | :---: |
+| [![English homepage with the quotation and services buttons](docs/previews/home-en.jpg)](docs/previews/home-en.jpg) | [![الصفحة الرئيسية باللغة العربية مع خيارات طلب عرض سعر واستكشاف الخدمات](docs/previews/home-ar.jpg)](docs/previews/home-ar.jpg) |
+
+Visitors can explore construction services, request quotations, send enquiries and apply for jobs in English or Arabic. Staff use a protected dashboard to publish bilingual content, review submissions and download private documents.
+
+> [!IMPORTANT]
+> **Use [`laravel/`](laravel/) for development and deployment.** The repository root contains the [original Next.js demo](#original-nextjs-demo), which stores data in the browser.
+
+## Technology
+
+| Component | Implementation |
+| --- | --- |
+| Backend | Laravel 13 and PHP 8.5 |
+| Frontend | Blade, HTML, CSS and plain JavaScript with Arabic right-to-left layouts |
+| SQL database | SQLite for local development, PostgreSQL for Vercel |
+| Admin | Session authentication and role checks across 14 dashboard modules |
+| Documents | Encrypted SQL storage, file signature checks and five-minute signed downloads |
+| Notifications | SQL-backed queue with optional SMTP delivery |
+
+## Run locally
+
+Install PHP 8.5 and Composer. Enable PDO SQLite, SQLite3, fileinfo, mbstring, OpenSSL, XML, cURL and Zip. Laravel serves the CSS and JavaScript directly, so you can skip npm.
+
+### First run
+
+From the repository root, run these commands in PowerShell.
+
+```powershell
+Set-Location laravel
+composer install --no-dev --prefer-dist
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+if (!(Test-Path database/database.sqlite)) { New-Item -ItemType File database/database.sqlite }
+if (Select-String -Quiet -Path .env -Pattern '^APP_KEY=$') { php artisan key:generate }
+php artisan migrate
+composer dev
+```
+
+For later runs, use `composer dev` from `laravel/`. Press **Ctrl+C** to stop the server. After pulling database changes, run `php artisan migrate`.
+
+> [!WARNING]
+> Keep your existing `APP_KEY` and back it up separately. Replacing it can make encrypted submissions and documents unreadable.
+
+### Local pages
+
+| Local page | English | Arabic |
+| --- | --- | --- |
+| Home | [/en](http://127.0.0.1:8000/en) | [/ar](http://127.0.0.1:8000/ar) |
+| Request a quote | [/en/request-quote](http://127.0.0.1:8000/en/request-quote) | [/ar/request-quote](http://127.0.0.1:8000/ar/request-quote) |
+| Careers | [/en/careers](http://127.0.0.1:8000/en/careers) | [/ar/careers](http://127.0.0.1:8000/ar/careers) |
+| Contact | [/en/contact](http://127.0.0.1:8000/en/contact) | [/ar/contact](http://127.0.0.1:8000/ar/contact) |
+
+## Staff access
+
+There is no default administrator account. Open a second terminal in `laravel/` and replace the example address with your staff email.
+
+```powershell
+php artisan staff:set admin@example.org admin
+```
+
+Enter a password at the private prompt, then sign in to the [admin dashboard](http://127.0.0.1:8000/admin-preview). Running this command for an existing account resets its password and revokes its previous sessions.
+
+| Role | Access |
+| --- | --- |
+| `admin` | All modules, private inboxes, settings and CMS deletion |
+| `editor` | Bilingual content, services, projects, vacancies, testimonials, banners and languages |
+| `hr_reviewer` | Vacancies, job applications, recruitment status and CV downloads |
+
+## Testing
+
+Run the [integration suite](laravel/tests/local.php) from `laravel/` with uncached configuration and PHP's `proc_open` enabled.
+
+```sh
+composer test
+```
+
+The suite uses a temporary SQLite database and in-memory mail. It checks both languages, form validation, staff permissions, document uploads and downloads, CMS updates and retention.
+
+## Vercel deployment
+
+1. Set **Root Directory** to `laravel` and **Framework Preset** to `Other`.
+2. Follow the [PostgreSQL and Vercel guide](laravel/VERCEL.md) to configure secrets, apply migrations and create the first staff account.
+3. Configure SMTP and the notification recipient for live delivery. The default mail transport keeps messages in memory.
+
+## Documentation
+
+- [Laravel setup, uploads, mail and operations](laravel/README.md)
+- [Vercel configuration and PostgreSQL setup](laravel/VERCEL.md)
+- [Content approval checklist](docs/CONTENT_APPROVAL.md) · [Asset credits](docs/ASSET_CREDITS.md)
 
 ---
 
-## Verified Company Facts
+## Company information
+
+<details>
+<summary>Company history, contact details and brand colours</summary>
 
 | Field | Value |
 | :--- | :--- |
@@ -16,21 +119,30 @@ Official bilingual (**English / Arabic RTL**) corporate website and interactive 
 | **Owner** | Anura Thotawattage |
 | **Sri Lanka Roots** | Since 2004 |
 | **Qatar Establishment** | 2026 (Doha, Qatar) |
-| **Phone / WhatsApp** | `+974 7064 9127` (`https://wa.me/97470649127`) |
-| **Email** | `shamsaldiyar2026@gmail.com` |
+| **Phone / WhatsApp** | [+974 7064 9127](https://wa.me/97470649127) |
+| **Email** | [shamsaldiyar2026@gmail.com](mailto:shamsaldiyar2026@gmail.com) |
 | **Office Address** | Floor 1, Apartment 3, Building 6, Street 652, Doha, Qatar |
 | **Brand Palette** | Primary Navy `#082840`, Deep Contrast `#061B2C`, Champagne Gold `#C49A35`, Light Surface `#F4F5F6`, Body Text `#485563` |
 
+</details>
+
 ---
 
-## Tech Stack
+## Original Next.js demo
+
+<details>
+<summary>Legacy setup, routes and browser-only demo behavior</summary>
+
+The following instructions apply only to the original Next.js demo in the repository root. Its browser-local data is separate from the Laravel database.
+
+### Tech Stack
 
 - **Framework:** Next.js `16.5.3` (App Router)
 - **UI & Language:** React `19.3.1`, TypeScript `6.0.3`
 - **Styling:** Tailwind CSS `4.3.5` (`@tailwindcss/postcss`)
 - **Forms & Validation:** `react-hook-form` `7.94.0`, `zod` `4.6.7`, `@hookform/resolvers` `7.0.24`
 - **Motion & Icons:** `framer-motion` `15.0.3`, `lucide-react` `1.94.0`
-- **Fonts:** `Plus Jakarta Sans` (English / LTR) and `IBM Plex Sans Arabic` (Arabic / RTL) via `next/font/google`
+- **Fonts:** `Plus Jakarta Sans` (English / LTR) and `IBM Plex Sans Arabic` (Arabic / RTL) via `@fontsource`
 
 ---
 
@@ -195,3 +307,5 @@ The application currently runs with `export const DEMO_MODE = true;` in `src/lib
 | [`docs/INTEGRATION_CHECKLIST.md`](docs/INTEGRATION_CHECKLIST.md) | Step-by-step engineering guide to implement `src/lib/integration-contracts.ts` for production auth, PostgreSQL/Prisma, S3/R2 file storage, transactional email, RBAC, and environment variables. |
 | [`docs/CONTENT_APPROVAL.md`](docs/CONTENT_APPROVAL.md) | Comprehensive pre-launch review checklist of every item awaiting Shams Al Diyar Contracting management and legal sign-off. |
 | [`docs/ASSET_CREDITS.md`](docs/ASSET_CREDITS.md) | Verification report, dimensions, authenticity notes, and stock license credits for all 26 local images in `public/images/`. |
+
+</details>
