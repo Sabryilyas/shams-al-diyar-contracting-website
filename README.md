@@ -154,6 +154,7 @@ Open [http://localhost:3000](http://localhost:3000) (automatically redirects to 
 - Arabic Home (RTL): [http://localhost:3000/ar](http://localhost:3000/ar)
 - Admin Dashboard Preview: [http://localhost:3000/admin-preview](http://localhost:3000/admin-preview)
 
+Press `Ctrl+C` in the terminal to stop the development server.
 ### Quality Checks & Production Build
 
 Run the exact scripts defined in `package.json`:
