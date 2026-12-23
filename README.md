@@ -23,7 +23,7 @@
 Visitors can explore construction services, request quotations, send enquiries and apply for jobs in English or Arabic. Staff use a protected dashboard to publish bilingual content, review submissions and download private documents.
 
 > [!IMPORTANT]
-> The repository root runs the **Next.js 16 + PostgreSQL + Supabase Google OAuth** production web application (`DEMO_MODE = false`), with a standalone [`laravel/`](laravel/) edition also included.
+> The repository root runs the **Next.js 16 + Multi-Dialect SQL (Hostinger MySQL / MariaDB or PostgreSQL) + Supabase Google OAuth** production web application (`DEMO_MODE = false`), with a standalone [`laravel/`](laravel/) edition also included (SQLite for local development, MySQL/PostgreSQL for production).
 
 ## Technology
 
@@ -130,13 +130,13 @@ The suite uses a temporary SQLite database and in-memory mail. It checks both la
 
 ## Next.js Production Application (Repository Root)
 
-The root Next.js App Router application runs with **`DEMO_MODE = false`**, live **PostgreSQL** CMS & submission persistence (`src/lib/server/db.ts`), **Supabase Google OAuth** admin authentication (`src/lib/server/supabase-auth.ts`), chunked binary file uploads (`src/lib/upload-client.ts` → `POST /api/public/uploads`), and dynamic SSR hydration.
+The root Next.js App Router application runs with **`DEMO_MODE = false`**, live **SQL** CMS & submission persistence (`src/lib/server/db.ts` supporting **Hostinger MySQL / MariaDB** via `mysql2` and **PostgreSQL** via `pg`), server-initiated **Supabase Google OAuth PKCE** (`GET /api/auth/google` → `/auth/callback`), chunked binary file uploads (`src/lib/upload-client.ts` → `POST /api/public/uploads`), and dynamic SSR hydration.
 
 ### Tech Stack
 
 - **Framework:** Next.js `16.5.3` (App Router)
 - **UI & Language:** React `19.3.1`, TypeScript `6.0.3`
-- **Database & Auth:** PostgreSQL (`pg`), Supabase Auth (`@supabase/ssr` PKCE Google OAuth + HMAC-SHA256 HTTP-only sessions)
+- **Database & Auth:** MySQL / MariaDB (`mysql2`) & PostgreSQL (`pg`), Supabase Auth (server-initiated `@supabase/ssr` PKCE Google OAuth + HMAC-SHA256 HTTP-only sessions)
 - **Styling:** Tailwind CSS `4.3.5` (`@tailwindcss/postcss`)
 - **Forms & Validation:** `react-hook-form` `7.94.0`, `zod` `4.6.7`, `@hookform/resolvers` `7.0.24`
 - **Motion & Icons:** `framer-motion` `15.0.3`, `lucide-react` `1.94.0`
@@ -154,6 +154,8 @@ shams-al-diyar-contracting-website/
 │   └── INTEGRATION_CHECKLIST.md     # Production PostgreSQL, Supabase Auth & API checklist
 ├── public/
 │   └── images/                      # Brand logo, WhatsApp logo, hero, services & industry assets
+├── sql/
+│   └── schema.mysql.sql             # Idempotent MySQL / MariaDB schema for Hostinger phpMyAdmin import
 ├── supabase/
 │   └── schema.sql                   # Idempotent PostgreSQL schema for CMS, submissions, staff & attachments
 ├── src/
@@ -188,12 +190,12 @@ shams-al-diyar-contracting-website/
 │   │   └── use-dictionary.ts        # Locale validation & localized helpers
 │   ├── lib/
 │   │   ├── constants.ts             # DEMO_MODE = false, COMPANY_FACTS, baseline seed data
-│   │   ├── demo-store.tsx           # PostgreSQL-backed React Context & async API client hooks
+│   │   ├── demo-store.tsx           # SQL-backed React Context & async API client hooks
 │   │   ├── upload-client.ts         # Browser file uploader (FormData <=2MB, 1.5MB base64 chunks >2MB)
 │   │   ├── supabase/                # @supabase/ssr browser client, server client & config helpers
 │   │   ├── supabase-browser.ts      # Re-export of @supabase/ssr browser Google OAuth helper
 │   │   └── server/
-│   │       ├── db.ts                # PostgreSQL Pool, schema bootstrap, CMS & submission queries
+│   │       ├── db.ts                # Multi-dialect SQL Pool (MySQL/MariaDB & PostgreSQL), schema & queries
 │   │       └── supabase-auth.ts     # Server token verification, staff RBAC & HTTP-only cookie signing
 │   ├── seo/
 │   │   └── metadata.ts              # Bilingual metadata builder, hreflang alternates & Schema.org JSON-LD
@@ -241,7 +243,7 @@ shams-al-diyar-contracting-website/
 
 - **Node.js** `20.x` or `22.x`
 - **npm** `10+`
-- **PostgreSQL** database (e.g., Supabase) & **Supabase** project with Google OAuth enabled
+- **SQL database**: Hostinger **MySQL / MariaDB** (`mysql://...` or `MYSQL_*` vars) **or** **PostgreSQL** (Supabase / Neon / RDS), plus a **Supabase** project with Google OAuth enabled
 
 ### Environment Variables
 
@@ -249,7 +251,8 @@ Copy [`.env.example`](.env.example) to `.env.local` and configure:
 
 | Variable | Required | Description |
 | :--- | :--- | :--- |
-| `DATABASE_URL` | Yes | PostgreSQL connection string (`POSTGRES_URL` and `DB_URL` are also accepted). |
+| `DATABASE_URL` | Yes (or `MYSQL_*`) | SQL connection string: `mysql://user:pass@host:3306/db` (Hostinger MySQL/MariaDB) or `postgresql://...` (`POSTGRES_URL` and `DB_URL` also accepted). |
+| `DB_CONNECTION` / `MYSQL_HOST` / `MYSQL_DATABASE` / `MYSQL_USER` / `MYSQL_PASSWORD` | Alternative to `DATABASE_URL` | Discrete Hostinger MySQL / MariaDB connection variables (`MYSQL_PORT` defaults to `3306`, `MYSQL_SSL=false`). |
 | `SUPABASE_URL` | Yes | Supabase project URL (`https://<project-ref>.supabase.co`). |
 | `SUPABASE_PUBLISHABLE_KEY` | Yes | Supabase publishable/anon key for Google OAuth flow. |
 | `SUPABASE_SECRET_KEY` | Recommended | Supabase secret/service-role key for server-side token verification. |
@@ -290,11 +293,13 @@ npm run start
 
 ---
 
-## Deploying to Vercel (Next.js)
+## Deploying to Vercel or Hostinger (Next.js)
 
-1. **Import Repository:** In Vercel, select **Add New Project** and import `https://github.com/Sabryilyas/shams-al-diyar-contracting-website`.
-2. **Framework Preset:** Next.js is automatically detected (`vercel.json` + `engines.node >= 20.0.0`).
-3. **Environment Variables:** Add `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `ADMIN_GOOGLE_EMAILS`, and `SESSION_SECRET` in Vercel **Project Settings → Environment Variables**.
+1. **Database Setup:**
+   - **Hostinger MySQL / MariaDB:** Create a MySQL database in Hostinger hPanel and configure `DATABASE_URL=mysql://user:pass@host:3306/db` (or `MYSQL_HOST`, `MYSQL_DATABASE`, `MYSQL_USER`, `MYSQL_PASSWORD`). Optionally import [`sql/schema.mysql.sql`](sql/schema.mysql.sql) in phpMyAdmin (the app also auto-creates tables on first request).
+   - **PostgreSQL (Supabase / Neon / RDS):** Set `DATABASE_URL=postgresql://...` (or `POSTGRES_URL` / `DB_URL`). Optionally run [`supabase/schema.sql`](supabase/schema.sql).
+2. **Import Repository (Vercel):** In Vercel, select **Add New Project** and import `https://github.com/Sabryilyas/shams-al-diyar-contracting-website` (`vercel.json` + `engines.node >= 20.0.0`).
+3. **Environment Variables:** Add `DATABASE_URL` (or `MYSQL_*`), `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `ADMIN_GOOGLE_EMAILS`, and `SESSION_SECRET` in Vercel **Project Settings → Environment Variables** (or Hostinger Node.js environment settings).
 4. **Supabase Redirect URL:** In Supabase Dashboard → **Authentication → URL Configuration → Redirect URLs**, add both `https://shams-al-diyar-contracting-website.vercel.app/auth/callback` (production) and `http://localhost:3000/auth/callback` (local development).
 5. **Custom Domain (Optional):** Attach your domain in Vercel **Settings → Domains** and optionally set `NEXT_PUBLIC_SITE_URL`.
 
@@ -304,6 +309,6 @@ npm run start
 
 | Document | Purpose |
 | :--- | :--- |
-| [`docs/INTEGRATION_CHECKLIST.md`](docs/INTEGRATION_CHECKLIST.md) | Production PostgreSQL schema, Supabase Google OAuth, chunked upload API, and RBAC reference. |
+| [`docs/INTEGRATION_CHECKLIST.md`](docs/INTEGRATION_CHECKLIST.md) | Production SQL schema (MySQL & PostgreSQL), Supabase Google OAuth, chunked upload API, and RBAC reference. |
 | [`docs/CONTENT_APPROVAL.md`](docs/CONTENT_APPROVAL.md) | Pre-launch review checklist of items awaiting Shams Al Diyar Contracting management and legal sign-off. |
 | [`docs/ASSET_CREDITS.md`](docs/ASSET_CREDITS.md) | Verification report, dimensions, authenticity notes, and stock license credits for all 26 local images in `public/images/`. |

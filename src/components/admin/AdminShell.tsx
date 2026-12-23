@@ -80,6 +80,24 @@ export function AdminShell({
   const { state, staff, adminUser, setLocale, isLoadingAdmin, signOut } = useDemoStore();
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [databaseLabel, setDatabaseLabel] = useState('SQL Database');
+
+  useEffect(() => {
+    let cancelled = false;
+    fetch('/api/health', { cache: 'no-store' })
+      .then((res) => res.json() as Promise<{ databaseLabel?: string; databaseDialect?: string }>)
+      .then((body) => {
+        if (!cancelled && body.databaseDialect !== 'none' && body.databaseLabel) {
+          setDatabaseLabel(body.databaseLabel);
+        }
+      })
+      .catch(() => {
+        // Keep the generic "SQL Database" label if the health probe is unavailable.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const currentUser = adminUser ?? initialAdmin;
 
@@ -281,7 +299,7 @@ export function AdminShell({
                   <span className="font-medium text-[#082840]">Admin Console</span>
                 </div>
 
-                {/* Live PostgreSQL Badge */}
+                {/* Live SQL Database Badge */}
                 {hydrationError ? (
                   <span className="inline-flex items-center gap-1.5 rounded-sm border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-800">
                     <AlertCircle className="h-3.5 w-3.5" />
@@ -295,7 +313,9 @@ export function AdminShell({
                       <span className="h-2 w-2 rounded-full bg-emerald-600" />
                     )}
                     <Database className="h-3 w-3" />
-                    <span>{isLoadingAdmin ? 'Syncing PostgreSQL...' : 'PostgreSQL Connected'}</span>
+                    <span>
+                      {isLoadingAdmin ? 'Syncing SQL Database...' : `${databaseLabel} Connected`}
+                    </span>
                   </span>
                 )}
               </div>

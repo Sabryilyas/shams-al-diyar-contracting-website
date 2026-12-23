@@ -75,7 +75,7 @@ function parseCategory(raw: unknown): string | undefined {
 export async function POST(req: NextRequest) {
   if (!isDatabaseConfigured()) {
     return NextResponse.json(
-      { error: 'File storage requires PostgreSQL to be configured.' },
+      { error: 'File storage requires a SQL database (MySQL or PostgreSQL) to be configured.' },
       { status: 503 }
     );
   }

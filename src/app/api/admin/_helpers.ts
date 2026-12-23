@@ -20,7 +20,7 @@ export async function requireAdmin(): Promise<AdminGuardResult> {
     return {
       ok: false,
       response: NextResponse.json(
-        { error: 'PostgreSQL is not configured.' },
+        { error: 'SQL database is not configured.' },
         { status: 503 }
       ),
     };

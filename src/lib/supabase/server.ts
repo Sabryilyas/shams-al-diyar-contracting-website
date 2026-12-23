@@ -51,6 +51,10 @@ export function createResponseSupabaseClient(request: NextRequest): ResponseSupa
 
   const cookiesToSet: { name: string; value: string; options: CookieOptions }[] = [];
   const headersToSet: Record<string, string> = {};
+  const forwardedProto = request.headers.get('x-forwarded-proto')?.split(',')[0]?.trim();
+  const isHttpsRequest =
+    forwardedProto === 'https' ||
+    (forwardedProto !== 'http' && request.nextUrl.protocol === 'https:');
 
   const supabase = createServerClient(supabaseUrl, publishableKey, {
     cookies: {
@@ -74,7 +78,14 @@ export function createResponseSupabaseClient(request: NextRequest): ResponseSupa
     isConfigured: true,
     applyCookies(response: NextResponse): NextResponse {
       cookiesToSet.forEach(({ name, value, options }) => {
-        response.cookies.set(name, value, options);
+        // Cross-site top-level redirects (Google -> Supabase -> /auth/callback) must always
+        // carry the PKCE code-verifier cookie back, so enforce Path=/ and SameSite=Lax.
+        response.cookies.set(name, value, {
+          ...options,
+          path: options?.path ?? '/',
+          sameSite: options?.sameSite ?? 'lax',
+          secure: isHttpsRequest ? true : options?.secure,
+        });
       });
       Object.entries(headersToSet).forEach(([key, value]) => {
         response.headers.set(key, value);

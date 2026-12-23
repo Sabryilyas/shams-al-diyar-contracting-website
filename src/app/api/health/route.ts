@@ -1,11 +1,19 @@
 import { NextResponse } from 'next/server';
-import { ensureDbSchema, getDbPool, isDatabaseConfigured } from '@/lib/server/db';
+import {
+  ensureDbSchema,
+  getDatabaseDialect,
+  getDatabaseDialectLabel,
+  getDbPool,
+  isDatabaseConfigured,
+} from '@/lib/server/db';
 import { getPublicSupabaseConfig } from '@/lib/server/supabase-auth';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   const databaseConfigured = isDatabaseConfigured();
+  const databaseDialect = getDatabaseDialect();
+  const databaseLabel = getDatabaseDialectLabel(databaseDialect);
   const supabaseConfigured = getPublicSupabaseConfig().isConfigured;
 
   if (!databaseConfigured) {
@@ -13,8 +21,11 @@ export async function GET() {
       {
         ok: false,
         databaseConfigured,
+        databaseDialect,
+        databaseLabel,
         supabaseConfigured,
-        error: 'PostgreSQL connection string is not configured.',
+        error:
+          'SQL database is not configured. Set DATABASE_URL (mysql:// or postgresql://) or MYSQL_HOST / MYSQL_DATABASE / MYSQL_USER / MYSQL_PASSWORD.',
       },
       {
         status: 503,
@@ -31,6 +42,8 @@ export async function GET() {
       {
         ok: true,
         databaseConfigured,
+        databaseDialect,
+        databaseLabel,
         supabaseConfigured,
       },
       {
@@ -44,6 +57,8 @@ export async function GET() {
       {
         ok: false,
         databaseConfigured,
+        databaseDialect,
+        databaseLabel,
         supabaseConfigured,
         error: message,
       },

@@ -14,7 +14,6 @@ import {
 import { BRAND_ASSETS, COMPANY_FACTS } from '@/lib/constants';
 import {
   fetchPublicSupabaseConfig,
-  signInWithGoogleOAuth,
   type PublicSupabaseConfig,
 } from '@/lib/supabase-browser';
 
@@ -82,36 +81,28 @@ export default function AdminLoginPage() {
     };
   }, []);
 
-  const handleGoogleSignIn = async () => {
+  useEffect(() => {
+    // Restore the button when the user returns via the browser back button (bfcache).
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        oauthInFlightRef.current = false;
+        setGoogleLoading(false);
+      }
+    };
+    window.addEventListener('pageshow', handlePageShow);
+    return () => window.removeEventListener('pageshow', handlePageShow);
+  }, []);
+
+  const handleGoogleSignIn = () => {
     if (oauthInFlightRef.current) {
       return;
     }
     oauthInFlightRef.current = true;
     setError(null);
     setGoogleLoading(true);
-    try {
-      const cfg = supabaseConfig ?? (await fetchPublicSupabaseConfig());
-      if (!cfg.isConfigured) {
-        setError(
-          'Google Sign-In is not configured. Ensure SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are set in environment variables.'
-        );
-        setGoogleLoading(false);
-        oauthInFlightRef.current = false;
-        return;
-      }
-
-      const callbackUrl = `${window.location.origin}/auth/callback`;
-      const { error: oauthError } = await signInWithGoogleOAuth(cfg, callbackUrl);
-      if (oauthError) {
-        setError(oauthError.message || 'Unable to start Google authentication.');
-        setGoogleLoading(false);
-        oauthInFlightRef.current = false;
-      }
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to start Google authentication.');
-      setGoogleLoading(false);
-      oauthInFlightRef.current = false;
-    }
+    // Server-initiated PKCE: the server creates the code verifier and writes it with an
+    // HTTP Set-Cookie header on the redirect to Google, so there is no client-side race.
+    window.location.assign(new URL('/api/auth/google', window.location.origin).toString());
   };
 
   const handleCredentialsSubmit = async (event: React.FormEvent) => {
