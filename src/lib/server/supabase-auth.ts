@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type User } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import type { NextResponse } from 'next/server';
 import {
@@ -10,16 +10,24 @@ import {
   touchStaffLogin,
   upsertStaff,
 } from '@/lib/server/db';
+import {
+  getPublicSupabaseConfig,
+  getSupabasePublishableKey,
+  getSupabaseUrl,
+  type PublicSupabaseConfig,
+} from '@/lib/supabase/config';
+import { createServerSupabaseClient } from '@/lib/supabase/server';
 import type { AdminRole } from '@/types';
+
+export {
+  getPublicSupabaseConfig,
+  getSupabasePublishableKey,
+  getSupabaseUrl,
+  type PublicSupabaseConfig,
+};
 
 export const ADMIN_SESSION_COOKIE_NAME = 'sad_admin_session';
 const ADMIN_SESSION_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
-
-export interface PublicSupabaseConfig {
-  supabaseUrl: string;
-  publishableKey: string;
-  isConfigured: boolean;
-}
 
 export interface VerifiedSupabaseUser {
   id: string;
@@ -47,33 +55,6 @@ const globalForAuth = globalThis as unknown as {
   __sadDevSessionSecret?: string;
 };
 
-function deriveSupabaseUrlFromDatabaseUrl(): string {
-  const dbUrl = getDatabaseUrl();
-  if (!dbUrl) return '';
-  const match = dbUrl.match(/db\.([a-z0-9-]+)\.supabase\.co/i);
-  if (!match?.[1]) return '';
-  return `https://${match[1]}.supabase.co`;
-}
-
-export function getSupabaseUrl(): string {
-  const explicit =
-    process.env.SUPABASE_URL?.trim() ||
-    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ||
-    '';
-  const raw = explicit || deriveSupabaseUrlFromDatabaseUrl();
-  return raw.replace(/\/+$/, '');
-}
-
-export function getSupabasePublishableKey(): string {
-  return (
-    process.env.SUPABASE_PUBLISHABLE_KEY?.trim() ||
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY?.trim() ||
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim() ||
-    process.env.SUPABASE_ANON_KEY?.trim() ||
-    ''
-  );
-}
-
 export function getSupabaseSecretKey(): string {
   return (
     process.env.SUPABASE_SECRET_KEY?.trim() ||
@@ -82,22 +63,49 @@ export function getSupabaseSecretKey(): string {
   );
 }
 
-export function getPublicSupabaseConfig(): PublicSupabaseConfig {
-  const supabaseUrl = getSupabaseUrl();
-  const publishableKey = getSupabasePublishableKey();
-  return {
-    supabaseUrl,
-    publishableKey,
-    isConfigured: Boolean(supabaseUrl && publishableKey),
-  };
-}
-
 export function getAllowedAdminEmails(): string[] {
   const raw = process.env.ADMIN_GOOGLE_EMAILS ?? '';
   return raw
     .split(',')
     .map((item) => item.trim().toLowerCase())
     .filter(Boolean);
+}
+
+export function mapSupabaseUserToVerified(
+  user: User | null | undefined
+): VerifiedSupabaseUser | null {
+  if (!user || !user.email) {
+    return null;
+  }
+
+  const metadata = (user.user_metadata ?? {}) as Record<string, unknown>;
+  const emailVerified = Boolean(
+    user.email_confirmed_at ||
+      user.confirmed_at ||
+      metadata.email_verified === true
+  );
+
+  const name =
+    typeof metadata.full_name === 'string' && metadata.full_name.trim()
+      ? metadata.full_name.trim()
+      : typeof metadata.name === 'string' && metadata.name.trim()
+        ? metadata.name.trim()
+        : undefined;
+
+  const avatarUrl =
+    typeof metadata.avatar_url === 'string' && metadata.avatar_url.trim()
+      ? metadata.avatar_url.trim()
+      : typeof metadata.picture === 'string' && metadata.picture.trim()
+        ? metadata.picture.trim()
+        : undefined;
+
+  return {
+    id: user.id,
+    email: user.email.trim().toLowerCase(),
+    emailVerified,
+    name,
+    avatarUrl,
+  };
 }
 
 export async function verifySupabaseAccessToken(
@@ -120,38 +128,11 @@ export async function verifySupabaseAccessToken(
   });
 
   const { data, error } = await supabase.auth.getUser(token);
-  if (error || !data.user || !data.user.email) {
+  if (error || !data.user) {
     return null;
   }
 
-  const metadata = (data.user.user_metadata ?? {}) as Record<string, unknown>;
-  const emailVerified = Boolean(
-    data.user.email_confirmed_at ||
-      data.user.confirmed_at ||
-      metadata.email_verified === true
-  );
-
-  const name =
-    typeof metadata.full_name === 'string' && metadata.full_name.trim()
-      ? metadata.full_name.trim()
-      : typeof metadata.name === 'string' && metadata.name.trim()
-        ? metadata.name.trim()
-        : undefined;
-
-  const avatarUrl =
-    typeof metadata.avatar_url === 'string' && metadata.avatar_url.trim()
-      ? metadata.avatar_url.trim()
-      : typeof metadata.picture === 'string' && metadata.picture.trim()
-        ? metadata.picture.trim()
-        : undefined;
-
-  return {
-    id: data.user.id,
-    email: data.user.email.trim().toLowerCase(),
-    emailVerified,
-    name,
-    avatarUrl,
-  };
+  return mapSupabaseUserToVerified(data.user);
 }
 
 function buildSessionPayload(
@@ -474,26 +455,44 @@ export async function getAuthenticatedAdmin(): Promise<AdminSessionPayload | nul
   const cookieStore = await cookies();
   const rawToken = cookieStore.get(ADMIN_SESSION_COOKIE_NAME)?.value;
   const session = verifyAdminSessionToken(rawToken);
-  if (!session) return null;
-
-  if (isDatabaseConfigured()) {
-    try {
-      const staff = await findStaffByEmail(session.email);
-      if (staff?.role === 'disabled') {
-        return null;
+  if (session) {
+    if (isDatabaseConfigured()) {
+      try {
+        const staff = await findStaffByEmail(session.email);
+        if (staff?.role === 'disabled') {
+          return null;
+        }
+        if (staff) {
+          return {
+            ...session,
+            role: staff.role,
+            name: staff.name || session.name,
+            avatarUrl: staff.avatarUrl || session.avatarUrl,
+          };
+        }
+      } catch {
+        // Keep valid signed session if staff check hits a transient DB error
       }
-      if (staff) {
-        return {
-          ...session,
-          role: staff.role,
-          name: staff.name || session.name,
-          avatarUrl: staff.avatarUrl || session.avatarUrl,
-        };
-      }
-    } catch {
-      // Keep valid signed session if staff check hits a transient DB error
     }
+
+    return session;
   }
 
-  return session;
+  try {
+    const supabase = await createServerSupabaseClient();
+    if (!supabase) return null;
+
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) return null;
+
+    const verifiedUser = mapSupabaseUserToVerified(data.user);
+    if (!verifiedUser) return null;
+
+    const authResult = await authorizeAdminUser(verifiedUser);
+    if (!authResult.authorized) return null;
+
+    return authResult.session;
+  } catch {
+    return null;
+  }
 }

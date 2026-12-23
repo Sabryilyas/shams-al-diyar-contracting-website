@@ -7,6 +7,7 @@ import {
   verifyFallbackAdminCredentials,
   verifySupabaseAccessToken,
 } from '@/lib/server/supabase-auth';
+import { createResponseSupabaseClient } from '@/lib/supabase/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -110,10 +111,21 @@ export async function POST(req: NextRequest) {
   }
 }
 
-export async function DELETE() {
+export async function DELETE(req: NextRequest) {
+  const { supabase, applyCookies } = createResponseSupabaseClient(req);
+
+  if (supabase) {
+    try {
+      await supabase.auth.signOut();
+    } catch {
+      // Proceed to clear local session cookie even if Supabase signOut errors.
+    }
+  }
+
   const res = NextResponse.json(
     { ok: true },
     { status: 200, headers: { 'Cache-Control': 'no-store' } }
   );
+  applyCookies(res);
   return clearAdminSessionCookie(res);
 }

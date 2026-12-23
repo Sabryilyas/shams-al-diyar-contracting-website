@@ -16,6 +16,7 @@
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "@fontsource/plus-jakarta-sans": "^5.3.1",
     "@hookform/resolvers": "^7.0.24",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
     "framer-motion": "^15.0.3",
     "lucide-react": "^1.94.0",

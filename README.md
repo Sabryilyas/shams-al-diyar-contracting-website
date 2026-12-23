@@ -136,7 +136,7 @@ The root Next.js App Router application runs with **`DEMO_MODE = false`**, live 
 
 - **Framework:** Next.js `16.5.3` (App Router)
 - **UI & Language:** React `19.3.1`, TypeScript `6.0.3`
-- **Database & Auth:** PostgreSQL (`pg`), Supabase Auth (`@supabase/supabase-js` Google OAuth + HMAC-SHA256 HTTP-only sessions)
+- **Database & Auth:** PostgreSQL (`pg`), Supabase Auth (`@supabase/ssr` PKCE Google OAuth + HMAC-SHA256 HTTP-only sessions)
 - **Styling:** Tailwind CSS `4.3.5` (`@tailwindcss/postcss`)
 - **Forms & Validation:** `react-hook-form` `7.94.0`, `zod` `4.6.7`, `@hookform/resolvers` `7.0.24`
 - **Motion & Icons:** `framer-motion` `15.0.3`, `lucide-react` `1.94.0`
@@ -159,7 +159,9 @@ shams-al-diyar-contracting-website/
 ├── src/
 │   ├── app/
 │   │   ├── [lang]/                  # Locale-prefixed SSR routes ('en' | 'ar', force-dynamic DB hydration)
-│   │   ├── admin-preview/           # Protected Admin Console, /login (Google OAuth), and /auth/callback
+│   │   ├── admin-preview/           # Protected Admin Console & /login (Google OAuth)
+│   │   ├── auth/callback/           # Server-side @supabase/ssr PKCE OAuth callback route
+│   │   ├── not-authorized/          # Unauthorized Google account page
 │   │   ├── api/                     # /health, /auth/*, /cms/bootstrap, /public/*, and /admin/* routes
 │   │   ├── globals.css
 │   │   ├── layout.tsx               # Root layout & Store Provider
@@ -188,7 +190,8 @@ shams-al-diyar-contracting-website/
 │   │   ├── constants.ts             # DEMO_MODE = false, COMPANY_FACTS, baseline seed data
 │   │   ├── demo-store.tsx           # PostgreSQL-backed React Context & async API client hooks
 │   │   ├── upload-client.ts         # Browser file uploader (FormData <=2MB, 1.5MB base64 chunks >2MB)
-│   │   ├── supabase-browser.ts      # Browser Supabase Google OAuth helper
+│   │   ├── supabase/                # @supabase/ssr browser client, server client & config helpers
+│   │   ├── supabase-browser.ts      # Re-export of @supabase/ssr browser Google OAuth helper
 │   │   └── server/
 │   │       ├── db.ts                # PostgreSQL Pool, schema bootstrap, CMS & submission queries
 │   │       └── supabase-auth.ts     # Server token verification, staff RBAC & HTTP-only cookie signing
@@ -292,7 +295,7 @@ npm run start
 1. **Import Repository:** In Vercel, select **Add New Project** and import `https://github.com/Sabryilyas/shams-al-diyar-contracting-website`.
 2. **Framework Preset:** Next.js is automatically detected (`vercel.json` + `engines.node >= 20.0.0`).
 3. **Environment Variables:** Add `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `ADMIN_GOOGLE_EMAILS`, and `SESSION_SECRET` in Vercel **Project Settings → Environment Variables**.
-4. **Supabase Redirect URL:** In Supabase Dashboard → **Authentication → URL Configuration → Redirect URLs**, add `https://<your-vercel-domain>/admin-preview/auth/callback`.
+4. **Supabase Redirect URL:** In Supabase Dashboard → **Authentication → URL Configuration → Redirect URLs**, add both `https://shams-al-diyar-contracting-website.vercel.app/auth/callback` (production) and `http://localhost:3000/auth/callback` (local development).
 5. **Custom Domain (Optional):** Attach your domain in Vercel **Settings → Domains** and optionally set `NEXT_PUBLIC_SITE_URL`.
 
 ---

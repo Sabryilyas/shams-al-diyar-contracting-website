@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
   AlertCircle,
@@ -50,6 +50,7 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState('');
   const [credLoading, setCredLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const oauthInFlightRef = useRef(false);
 
   useEffect(() => {
     let mounted = true;
@@ -82,6 +83,10 @@ export default function AdminLoginPage() {
   }, []);
 
   const handleGoogleSignIn = async () => {
+    if (oauthInFlightRef.current) {
+      return;
+    }
+    oauthInFlightRef.current = true;
     setError(null);
     setGoogleLoading(true);
     try {
@@ -91,18 +96,21 @@ export default function AdminLoginPage() {
           'Google Sign-In is not configured. Ensure SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are set in environment variables.'
         );
         setGoogleLoading(false);
+        oauthInFlightRef.current = false;
         return;
       }
 
-      const callbackUrl = `${window.location.origin}/admin-preview/auth/callback`;
+      const callbackUrl = `${window.location.origin}/auth/callback`;
       const { error: oauthError } = await signInWithGoogleOAuth(cfg, callbackUrl);
       if (oauthError) {
         setError(oauthError.message || 'Unable to start Google authentication.');
         setGoogleLoading(false);
+        oauthInFlightRef.current = false;
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to start Google authentication.');
       setGoogleLoading(false);
+      oauthInFlightRef.current = false;
     }
   };
 

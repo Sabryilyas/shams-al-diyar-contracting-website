@@ -21,6 +21,7 @@ import {
   SEED_VACANCIES,
 } from '@/lib/constants';
 import type { AdminSessionPayload } from '@/lib/server/supabase-auth';
+import { signOutBrowserSupabaseClient } from '@/lib/supabase/client';
 import type {
   AdminOverviewData,
   AdminRole,
@@ -358,6 +359,7 @@ export function DemoStoreProvider({
   }, [hydrateAdminData]);
 
   const signOut = useCallback(async () => {
+    await signOutBrowserSupabaseClient();
     const res = await fetch('/api/auth/session', { method: 'DELETE' });
     await parseApiResponse<{ ok: boolean }>(res);
     setAdminUser(null);
